@@ -73,8 +73,9 @@ modificador a la siguiente tecla, y varios toques seguidos se suman: Ctrl,
 Shift y luego P manda Ctrl+Shift+P. Sostenido, cada uno funciona como un
 modificador normal, también para hacer clic con el ratón. App manda Cmd en
 macOS y Ctrl en PC, igual que la tecla de Bloq Mayús. WM es el modificador del
-gestor de ventanas: Hyper (⌃⌥⇧⌘ a la vez) en macOS, Super en Ubuntu y Win en
-Windows. Con WM y las flechas se mueve el foco entre ventanas; con WM, Shift y
+gestor de ventanas: Ctrl+Opt+Cmd en macOS, Super en Ubuntu y Win en Windows.
+No es Hyper (⌃⌥⇧⌘) porque Hyper ya incluye Shift, y WM+Shift tiene que llegar
+distinto de WM. Con WM y las flechas se mueve el foco entre ventanas; con WM, Shift y
 las flechas se mueve la ventana, también a la otra pantalla.
 
 El reparto de modificadores es el mismo en los tres sistemas:
@@ -82,14 +83,14 @@ El reparto de modificadores es el mismo en los tres sistemas:
 | Uso | macOS | Ubuntu | Windows |
 |---|---|---|---|
 | Atajos de aplicación (App) | Cmd | Ctrl | Ctrl |
-| Gestor de ventanas (WM) | Hyper | Super | Win |
+| Gestor de ventanas (WM) | Ctrl+Opt+Cmd | Super | Win |
 | Paneles y pestañas del terminal | Ctrl+Opt | Ctrl+Alt | Ctrl+Alt |
 | Shell y editor | Ctrl | Ctrl | Ctrl |
 | Componer caracteres | Opt | AltGr | AltGr |
 
 Opción queda solo para componer caracteres porque en el layout español de mac
 escribe `|`, `@` y `#`, y porque Opt+←/→ es el salto de palabra. Por eso los
-atajos de OmniWM, que por defecto usan Opción, se pasan a Hyper (sección 7).
+atajos de OmniWM, que por defecto usan Opción, se pasan a Ctrl+Opt+Cmd (sección 7).
 
 **Keycodes semánticos.** Donde el atajo no es "el mismo con otro modificador"
 sino un chord distinto, hay un keycode propio que se resuelve por sistema:
@@ -99,9 +100,9 @@ sino un chord distinto, hay un keycode propio que se resuelve por sistema:
 | Inicio / Fin de línea | Cmd+←/→ | Home / End | Home / End |
 | Palabra izq./der. | Opt+←/→ | Ctrl+←/→ | Ctrl+←/→ |
 | Borrar palabra atrás | Opt+Retroceso | Ctrl+Retroceso | Ctrl+Retroceso |
-| Escritorio ant./sig. | Hyper+PgUp/PgDn | Win+Ctrl+←/→ | Super+PgUp/PgDn |
+| Escritorio ant./sig. | Ctrl+Opt+Cmd+PgUp/PgDn | Win+Ctrl+←/→ | Super+PgUp/PgDn |
 | Siguiente ventana de la app | Cmd+º | Alt+Tab | Alt+º |
-| Vista general | Hyper+O | Win+Tab | Super+O |
+| Vista general | Ctrl+Opt+Cmd+O | Win+Tab | Super+O |
 | Captura de región | Cmd+Shift+4 | Win+Shift+S | Shift+ImprPant |
 | Backslash | AltGr+6 | AltGr+º | AltGr+º |
 
@@ -224,7 +225,7 @@ tecla.
 | Zoom y captura en la mano izquierda | fila inferior derecha de NAV | no se usan con el ratón en la mano |
 | Multimedia en la fila de inicio derecha de SYM | `; : = ! ?` en SYM; multimedia en META | son los símbolos más frecuentes al programar |
 | `Pant←` / `Pant→` en META (Rectangle) | WM+Shift+flechas | OmniWM y niri mueven la ventana de pantalla con la misma tecla |
-| Escritorios de macOS en Ctrl+←/→ (Spaces) | Hyper+PgUp/PgDn | OmniWM tiene escritorios propios y no usa los Spaces |
+| Escritorios de macOS en Ctrl+←/→ (Spaces) | Ctrl+Opt+Cmd+PgUp/PgDn | OmniWM tiene escritorios propios y no usa los Spaces |
 | Exposé / Actividades | Vista general (Overview de OmniWM y niri) | cambio de gestor de ventanas |
 | `HRD_*` (Herdr) | `REX_*` (Rex), los mismos chords | Rex sustituye a Herdr |
 
@@ -334,27 +335,28 @@ nuevos. Si copias trozos de layouts antiguos, te dará error de compilación ah�
 ## 7. Ajustes en cada sistema
 
 Varias teclas mandan atajos que el gestor de ventanas o el terminal no traen
-de fábrica y hay que darlos de alta. La tabla dice qué falta en cada sitio:
+de fábrica. dotmesh los da de alta en OmniWM, Rex y Ghostty; niri queda a mano
+hasta que Ubuntu lo use. La tabla dice qué escucha cada sistema:
 
 | Acción | macOS | Ubuntu | Windows |
 |---|---|---|---|
-| Foco entre ventanas | Hyper+flechas en OmniWM | Super+flechas, por defecto en niri | Win+flechas, nativo |
-| Mover la ventana | Hyper+Shift+flechas en OmniWM | Super+Shift+flechas en niri (por defecto usa Ctrl) | Win+Shift+flechas, nativo |
-| Escritorio ant./sig. | Hyper+PgUp/PgDn en OmniWM | Super+PgUp/PgDn, por defecto en niri | nativo |
-| Vista general | Hyper+O en OmniWM | Super+O, por defecto en niri | nativo |
+| Foco entre ventanas | Ctrl+Opt+Cmd+flechas en OmniWM | Super+flechas, por defecto en niri | Win+flechas, nativo |
+| Mover la ventana | Ctrl+Opt+Shift+Cmd+flechas en OmniWM | Super+Shift+flechas en niri (por defecto usa Ctrl) | Win+Shift+flechas, nativo |
+| Escritorio ant./sig. | Ctrl+Opt+Cmd+PgUp/PgDn en OmniWM | Super+PgUp/PgDn, por defecto en niri | nativo |
+| Vista general | Ctrl+Opt+Cmd+O en OmniWM | Super+O, por defecto en niri | nativo |
 | Panel del terminal con flechas | Ctrl+Opt+flechas en Rex | Ctrl+Alt+flechas en Ghostty | Ctrl+Alt+flechas en Rex |
 
-**macOS.** Quita el swap de modificadores (sección 2). OmniWM se configura en
-`~/.config/omniwm/settings.luau`, que se recarga en caliente. Pasa a Hyper
-todos los atajos que OmniWM trae en Opción y en Ctrl+Opción: los de Opción
-chocan con `|`, `@`, `#` y con el salto de palabra, y los de Ctrl+Opción con
-los paneles de Rex. Un identificador de atajo que OmniWM no conozca hace que
-rechace el fichero entero, así que comprueba que la configuración se ha
-aplicado tras cada cambio. Rectangle ya no hace falta: OmniWM mueve las
-ventanas entre pantallas.
+**macOS.** Quita el swap de modificadores (sección 2). Los atajos de OmniWM
+los reasigna `make macos-omniwm` en dotmesh: pasa a Ctrl+Opt+Cmd los que OmniWM
+trae en Opción, que chocan con `|`, `@`, `#` y con el salto de palabra, y los de
+Ctrl+Opción+letra, que chocan con los paneles de Rex. Solo toca el campo
+`binding` de `~/.config/omniwm/settings.luau`; el detalle está en
+`docs/TECLADO.md` de dotmesh. OmniWM rechaza el fichero entero si no reconoce
+algo, así que comprueba que ha cargado la configuración tras cada cambio.
+Rectangle ya no hace falta: OmniWM mueve las ventanas entre pantallas.
 
 **Ubuntu.** niri se configura en `~/.config/niri/config.kdl`, con Super como
-modificador. Sus valores por defecto ya cubren el foco, los escritorios y la
+modificador; `docs/TECLADO.md` de dotmesh tiene el fragmento de binds. Sus valores por defecto ya cubren el foco, los escritorios y la
 vista general; falta mover la ventana con Super+Shift+flechas. Ghostty hace de
 terminal mientras Rex no tenga cliente de escritorio en Linux: configúralo con
 los mismos chords `ctrl+alt` que Rex para paneles y pestañas, y con Ctrl+C
@@ -371,10 +373,10 @@ está verificado.
 ## 8. Rex
 
 Rex sustituye a Herdr como multiplexor de terminal. Su configuración, en
-`~/.config/rex/init.lua`, replica los chords que usaba Herdr: el prefijo
+`~/.config/rex/init.lua` (paquete `rex/` de dotmesh), replica los chords que usaba Herdr: el prefijo
 `ctrl+b` y los chords directos `ctrl+alt+h/j/k/l/z/d/x/c/n/p/w/g`, que son los
-de la mano derecha de META. Además hay que darle de alta `ctrl+alt+flechas`
-para el foco de panel, que se llega con los modificadores de un toque de NAV.
+de la mano derecha de META. También tiene `ctrl+alt+flechas` para el foco de
+panel, que se alcanza con los modificadores de un toque de NAV.
 `herdr-config.toml` se conserva como histórico.
 
 La familia `ctrl+alt` no es una elección arbitraria. La documentación de Herdr

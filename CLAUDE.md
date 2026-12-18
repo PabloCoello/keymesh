@@ -9,9 +9,10 @@ macOS aunque el chord que envía sea distinto.
 
 - Teclado: ZSA Voyager, 52 teclas, split. Layout de Oryx `mXGVj/6aMO7E`.
 - Tres equipos conmutados con un ATEN: macOS, Ubuntu y Windows.
-- Gestor de ventanas: OmniWM en macOS (Hyper) y niri en Ubuntu (Super). Sus
-  atajos de escritorio y vista general los fija `os_chord()`; los ficheros
-  `~/.config/omniwm/settings.luau` y `config.kdl` de niri tienen que reflejarlos.
+- Gestor de ventanas: OmniWM en macOS (Ctrl+Opt+Cmd) y niri en Ubuntu (Super).
+  Sus atajos de escritorio y vista general los fija `os_chord()`; los aplican
+  `make macos-omniwm` y el fragmento de niri de `docs/TECLADO.md` en dotmesh,
+  que tienen que reflejarlos.
 - Los tres anfitriones usan el layout de teclado **español ISO**.
 - Monitores: un LG DualUp más un segundo monitor. Mover ventanas entre
   pantallas es un caso de uso real, no teórico.
@@ -113,9 +114,10 @@ siguiente tecla y sostenido actúa como modificador normal. Nav y Sym son
 porque fijar una capa con un roce del pulgar deja de escribir letras. Decidido
 en la revisión del layout v2 (diciembre de 2026).
 
-**Un modificador sostenido va por `register_mods()`.** Hyper solo, sin tecla,
-no es un keycode de 16 bits; los chords con tecla (`HYPR(KC_O)`) sí van por
-`register_code16()` desde `os_chord()`. Los one-shot de App y WM son propios
+**WM en macOS es Ctrl+Opt+Cmd, no Hyper.** Hyper (⌃⌥⇧⌘) ya incluye Shift, y
+WM+Shift (mover la ventana) llegaría igual que WM (mover el foco). Un
+modificador sostenido va por `register_mods()`; los chords con tecla
+(`WM_MAC(KC_O)`) van por `register_code16()` desde `os_chord()`. Los one-shot de App y WM son propios
 (`U_OAPP`, `U_OWM`) porque `OSM()` fija el modificador al compilar.
 
 **Oryx es unidireccional.** Exporta código fuente, no lo importa, y no tiene

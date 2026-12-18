@@ -26,7 +26,7 @@ enum custom_keycodes {
 
     // Modificadores one-shot que dependen del host (ver os_mod()).
     U_OAPP,            // App: Cmd en macOS, Ctrl en PC
-    U_OWM,             // WM: Hyper en macOS, Super/Win en PC
+    U_OWM,             // WM: Ctrl+Opt+Cmd en macOS, Super/Win en PC
 
     // Edición
     U_UNDO, U_REDO, U_CUT, U_COPY, U_PASTE,
@@ -87,10 +87,11 @@ static bool host_is_win(void) {
     return host_os() == OS_WINDOWS;
 }
 
-// Hyper: los cuatro modificadores a la vez. Ninguna app de macOS lo usa, así
-// que queda libre para OmniWM. Sostenido sin tecla va por register_mods();
-// los chords con tecla usan HYPR(kc) desde os_chord().
-#define HYPER_MODS (MOD_BIT(KC_LCTL) | MOD_BIT(KC_LSFT) | MOD_BIT(KC_LALT) | MOD_BIT(KC_LGUI))
+// WM en macOS: Ctrl+Opt+Cmd, el modificador de los atajos de OmniWM. No es Hyper
+// (⌃⌥⇧⌘) porque Hyper ya incluye Shift y WM+Shift (mover la ventana) llegaría
+// igual que WM (mover el foco). Sostenido sin tecla va por register_mods().
+#define WM_MAC_MODS (MOD_BIT(KC_LCTL) | MOD_BIT(KC_LALT) | MOD_BIT(KC_LGUI))
+#define WM_MAC(kc)  LCTL(LALT(LGUI(kc)))
 
 // Igual que os_chord(), pero para teclas que son un modificador y no un chord.
 static uint8_t os_mod(uint16_t keycode) {
@@ -100,7 +101,7 @@ static uint8_t os_mod(uint16_t keycode) {
         case U_APP:
         case U_OAPP:  return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
         // Gestor de ventanas: OmniWM en macOS, niri en Ubuntu, el de Windows.
-        case U_OWM:   return mac ? HYPER_MODS       : MOD_BIT(KC_LGUI);
+        case U_OWM:   return mac ? WM_MAC_MODS      : MOD_BIT(KC_LGUI);
         case U_APPSW: return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LALT);
     }
     return 0;
@@ -134,18 +135,18 @@ static uint16_t os_chord(uint16_t keycode) {
             if (win) return LALT(KC_TAB);       // Windows no tiene equivalente por app
             return LALT(ES_MORD);               // GNOME: "cambiar ventanas de una aplicación"
         // OmniWM ignora los Spaces de macOS y tiene escritorios propios; se
-        // le configuran en Hyper+PgUp/PgDn, igual que los de niri en Super.
+        // configuran en WM+PgUp/PgDn (make macos-omniwm en dotmesh), igual que niri en Super.
         // niri apila los escritorios en vertical: por eso PgUp/PgDn y no ←/→.
         case U_DESKL:
-            if (mac) return HYPR(KC_PGUP);
+            if (mac) return WM_MAC(KC_PGUP);
             if (win) return LGUI(LCTL(KC_LEFT));
             return LGUI(KC_PGUP);               // niri: focus-workspace-up
         case U_DESKR:
-            if (mac) return HYPR(KC_PGDN);
+            if (mac) return WM_MAC(KC_PGDN);
             if (win) return LGUI(LCTL(KC_RIGHT));
             return LGUI(KC_PGDN);               // niri: focus-workspace-down
         case U_MSN:
-            if (mac) return HYPR(KC_O);         // OmniWM: Overview, por configurar
+            if (mac) return WM_MAC(KC_O);       // OmniWM: toggleOverview
             if (win) return LGUI(KC_TAB);       // Task View
             return LGUI(KC_O);                  // niri: toggle-overview
 
