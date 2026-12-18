@@ -320,6 +320,15 @@ static void osm_task(void) {
 // ---------------------------------------------------------------------------
 static uint8_t u_app_mod = 0;
 
+// Pausa entre el modificador y la tecla en los símbolos con modificador.
+#define MOD_KEY_DELAY 10
+
+// QK_MODS guarda los modificadores en 5 bits (bit 4 = mano derecha); los
+// informes HID usan 8 bits, uno por modificador.
+static uint8_t mods5_to_mods8(uint8_t m) {
+    return (m & 0x10) ? (uint8_t)((m & 0x0F) << 4) : (uint8_t)(m & 0x0F);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // Otra tecla pulsada con un one-shot propio abajo: el one-shot pasa a
     // modificador sostenido antes de que se procese esa tecla.
@@ -343,8 +352,28 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 wait_ms(2);
                 del_mods(QK_MODS_GET_MODS(keycode));
             }
+            break;
         }
-        break;
+        // Resto de símbolos con modificador (" = Shift+2, { = AltGr+´…). QMK
+        // manda el modificador y la tecla con menos de 1 ms de diferencia, y
+        // algunos editores web (SurveyMonkey con las comillas dobles) pierden
+        // la pulsación. Se separan como lo haría un Shift pulsado a mano.
+        {
+            uint8_t mods = mods5_to_mods8(QK_MODS_GET_MODS(keycode));
+            uint8_t kc   = QK_MODS_GET_BASIC_KEYCODE(keycode);
+            if (record->event.pressed) {
+                add_weak_mods(mods);
+                send_keyboard_report();
+                wait_ms(MOD_KEY_DELAY);
+                register_code(kc);
+            } else {
+                unregister_code(kc);
+                wait_ms(MOD_KEY_DELAY);
+                del_weak_mods(mods);
+                send_keyboard_report();
+            }
+            return false;
+        }
 
     case RGB_SLD:
         if (record->event.pressed) {
