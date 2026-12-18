@@ -17,7 +17,7 @@ LEDMAP = os.path.join(ROOT, "ledmap.h")
 DST = os.path.join(ROOT, "chuleta.html")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from labels import LAYER_TITLES, LABELS, CHORDS, REX, SUBS
+from labels import LAYER_TITLES, LABELS, CHORDS, REX, SUBS, SHIFTED
 from led_order import to_key_order
 
 # Tonos base por sistema, replicando base_hue() de keymap.c
@@ -135,6 +135,8 @@ for name, keys in layers:
             key["sub"] = REX[k][1]
         elif k in SUBS:
             key["sub"] = SUBS[k]
+        elif k in SHIFTED:
+            key["sub"] = "\u21e7 " + SHIFTED[k]
         entry["keys"].append(key)
     model["layers"].append(entry)
 
@@ -274,13 +276,16 @@ html = f"""<!DOCTYPE html>
   </div>
   <p class="hostnote">El punto en la esquina de una tecla significa que su chord depende del
   sistema. El color de la capa Base es el que verás encendido tras conmutar el KVM.
-  Nav y Sym se fijan con un toque y se quitan con otro; mantenerlas da capa momentánea.</p>
+  Nav y Sym solo están activas mientras las mantienes; Meta, mientras mantienes las dos.</p>
 
   <main id="layers"></main>
 
   <footer>
-    <p>Meta se enciende cuando Nav y Sym están activas a la vez: toca una y luego
-    la otra, o mantén los dos pulgares. Para salir del todo hay que apagar las dos.</p>
+    <p>La línea pequeña con <code>\u21e7</code> es lo que escribe esa tecla con Shift.
+    Shift da lo mismo en el español de PC y en el de macOS, así que esa línea no
+    cambia al conmutar de sistema.</p>
+    <p>Los modificadores de la fila de inicio de Nav son de un toque: tocados,
+    se aplican a la siguiente tecla; sostenidos, funcionan como siempre.</p>
     <p><code>OS info</code> escribe el sistema detectado. Si no acierta tras conmutar el
     ATEN, fuérzalo con <code>OS mac</code>, <code>OS win</code> u <code>OS lin</code>.</p>
   </footer>

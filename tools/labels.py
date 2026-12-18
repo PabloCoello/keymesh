@@ -6,7 +6,7 @@ LAYER_TITLES = {
     "L_BASE": ("Base", "Letras, dígitos y los dos modificadores"),
     "L_NAV": ("Nav", "Pulgar izquierdo interior"),
     "L_SYM": ("Sym", "Pulgar derecho interior"),
-    "L_META": ("Meta", "Toca Nav y luego Sym, o mantén los dos"),
+    "L_META": ("Meta", "Mantén Nav y Sym a la vez"),
 }
 
 LABELS = {
@@ -69,7 +69,7 @@ CHORDS = {
     "U_MSN":    ("Ctrl Opt Cmd O", "Win Tab", "Super O"),
     "U_ZIN":    ("Cmd +", "Ctrl +", "Ctrl +"),
     "U_ZOUT":   ("Cmd −", "Ctrl −", "Ctrl −"),
-    "U_SHOT":   ("Cmd ⇧ 4", "Win ⇧ S", "⇧ ImprPant"),
+    "U_SHOT":   ("Cmd ⇧ 4", "Win ⇧ S", "ImprPant"),
     "U_BSLS":   ("AltGr 6", "AltGr º", "AltGr º"),
     "U_APPSW":  ("Cmd Tab sostenido", "Alt Tab sostenido", "Alt Tab sostenido"),
 }
@@ -97,4 +97,19 @@ REX = {
 SUBS = {
     "MO(L_NAV)": "sostener",
     "MO(L_SYM)": "sostener",
+}
+
+# Lo que escribe cada tecla al pulsarla con Shift, para las que producen un
+# símbolo distinto y no solo la mayúscula. Es la mitad del layout que no se ve
+# en ninguna capa, así que sin esto la chuleta no dice de dónde salen
+# ! " $ % & / ( ) = desde la fila de números.
+#
+# El resultado de Shift es el mismo en el español ISO de PC y en el de macOS,
+# a diferencia de la capa de AltGr. Por eso esta tabla no depende del host.
+SHIFTED = {
+    "KC_1": "!", "KC_2": '"', "KC_3": "·", "KC_4": "$", "KC_5": "%",
+    "KC_6": "&", "KC_7": "/", "KC_8": "(", "KC_9": ")", "KC_0": "=",
+    "ES_MINS": "_", "KC_COMMA": ";", "KC_DOT": ":", "ES_ACUT": "¨",
+    "ES_QUOT": "?", "ES_IEXL": "¿", "ES_GRV": "^", "ES_MORD": "ª",
+    "ES_PLUS": "*", "ES_LABK": ">",
 }
