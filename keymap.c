@@ -24,6 +24,10 @@ enum custom_keycodes {
     // Modificador "de aplicación": Cmd en macOS, Ctrl en Windows/Linux.
     U_APP,
 
+    // Modificadores one-shot que dependen del host (ver os_mod()).
+    U_OAPP,            // App: Cmd en macOS, Ctrl en PC
+    U_OWM,             // WM: Hyper en macOS, Super/Win en PC
+
     // Edición
     U_UNDO, U_REDO, U_CUT, U_COPY, U_PASTE,
 
@@ -35,9 +39,8 @@ enum custom_keycodes {
     // Ventanas, escritorios, aplicaciones
     U_APPSW,           // conmutador de aplicaciones con modificador sostenido
     U_WINN,            // siguiente ventana de la misma aplicación
-    U_DESKL, U_DESKR,  // escritorio / Space anterior y siguiente
-    U_DISPL, U_DISPR,  // mover la ventana a la pantalla anterior / siguiente
-    U_MSN,             // Mission Control / Task View / Activities
+    U_DESKL, U_DESKR,  // escritorio anterior y siguiente del gestor de ventanas
+    U_MSN,             // vista general: Overview de OmniWM/niri, Task View
 
     // Varios dependientes del host
     U_ZIN, U_ZOUT,     // zoom
@@ -47,12 +50,13 @@ enum custom_keycodes {
     // Control manual del host detectado
     U_OSAUTO, U_OSMAC, U_OSWIN, U_OSLIN, U_OSDBG,
 
-    // Herdr (chords ctrl+alt, idénticos en los tres sistemas)
-    HRD_PFX,                                   // prefijo ctrl+b
-    HRD_LEFT, HRD_DOWN, HRD_UP, HRD_RIGHT,     // foco de panel
-    HRD_ZOOM, HRD_SPLV, HRD_SPLH, HRD_CLOSE,   // paneles
-    HRD_NEW, HRD_TABP, HRD_TABN,               // pestañas
-    HRD_WS, HRD_GOTO, HRD_DETACH,              // sesión
+    // Rex (chords ctrl+alt, idénticos en los tres sistemas). En Ubuntu los
+    // recibe Ghostty, configurado con los mismos chords.
+    REX_PFX,                                   // prefijo ctrl+b
+    REX_LEFT, REX_DOWN, REX_UP, REX_RIGHT,     // foco de panel
+    REX_ZOOM, REX_SPLV, REX_SPLH, REX_CLOSE,   // paneles
+    REX_NEW, REX_TABP, REX_TABN,               // pestañas
+    REX_WS, REX_GOTO, REX_DETACH,              // sesión
 };
 
 // ---------------------------------------------------------------------------
@@ -83,6 +87,25 @@ static bool host_is_win(void) {
     return host_os() == OS_WINDOWS;
 }
 
+// Hyper: los cuatro modificadores a la vez. Ninguna app de macOS lo usa, así
+// que queda libre para OmniWM. Sostenido sin tecla va por register_mods();
+// los chords con tecla usan HYPR(kc) desde os_chord().
+#define HYPER_MODS (MOD_BIT(KC_LCTL) | MOD_BIT(KC_LSFT) | MOD_BIT(KC_LALT) | MOD_BIT(KC_LGUI))
+
+// Igual que os_chord(), pero para teclas que son un modificador y no un chord.
+static uint8_t os_mod(uint16_t keycode) {
+    const bool mac = host_is_mac();
+
+    switch (keycode) {
+        case U_APP:
+        case U_OAPP:  return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
+        // Gestor de ventanas: OmniWM en macOS, niri en Ubuntu, el de Windows.
+        case U_OWM:   return mac ? HYPER_MODS       : MOD_BIT(KC_LGUI);
+        case U_APPSW: return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LALT);
+    }
+    return 0;
+}
+
 // Devuelve el chord real para un keycode semántico, o KC_NO si no aplica.
 static uint16_t os_chord(uint16_t keycode) {
     const bool mac = host_is_mac();
@@ -110,28 +133,21 @@ static uint16_t os_chord(uint16_t keycode) {
             if (mac) return LGUI(ES_MORD);      // Cmd+` (tecla a la izquierda del 1)
             if (win) return LALT(KC_TAB);       // Windows no tiene equivalente por app
             return LALT(ES_MORD);               // GNOME: "cambiar ventanas de una aplicación"
+        // OmniWM ignora los Spaces de macOS y tiene escritorios propios; se
+        // le configuran en Hyper+PgUp/PgDn, igual que los de niri en Super.
+        // niri apila los escritorios en vertical: por eso PgUp/PgDn y no ←/→.
         case U_DESKL:
-            if (mac) return LCTL(KC_LEFT);
+            if (mac) return HYPR(KC_PGUP);
             if (win) return LGUI(LCTL(KC_LEFT));
-            return LGUI(KC_PGUP);               // GNOME: Super+Page_Up
+            return LGUI(KC_PGUP);               // niri: focus-workspace-up
         case U_DESKR:
-            if (mac) return LCTL(KC_RIGHT);
+            if (mac) return HYPR(KC_PGDN);
             if (win) return LGUI(LCTL(KC_RIGHT));
-            return LGUI(KC_PGDN);               // GNOME: Super+Page_Down
-        case U_DISPL:
-            // macOS no tiene atajo nativo para esto: son los valores por
-            // defecto de Rectangle ("Move to previous/next display").
-            if (mac) return LCTL(LALT(LGUI(KC_LEFT)));
-            if (win) return LGUI(LSFT(KC_LEFT));
-            return LGUI(LSFT(KC_LEFT));         // GNOME: Shift+Super+izquierda
-        case U_DISPR:
-            if (mac) return LCTL(LALT(LGUI(KC_RIGHT)));
-            if (win) return LGUI(LSFT(KC_RIGHT));
-            return LGUI(LSFT(KC_RIGHT));        // GNOME: Shift+Super+derecha
+            return LGUI(KC_PGDN);               // niri: focus-workspace-down
         case U_MSN:
-            if (mac) return LCTL(KC_UP);        // Mission Control
+            if (mac) return HYPR(KC_O);         // OmniWM: Overview, por configurar
             if (win) return LGUI(KC_TAB);       // Task View
-            return KC_LGUI;                     // GNOME: Actividades
+            return LGUI(KC_O);                  // niri: toggle-overview
 
         // --- Varios ---
         case U_ZIN:   return mac ? LGUI(ES_PLUS)     : LCTL(ES_PLUS);
@@ -142,22 +158,22 @@ static uint16_t os_chord(uint16_t keycode) {
             return LSFT(KC_PSCR);
         case U_BSLS:  return mac ? ES_BSLS_MAC       : ES_BSLS_PC;
 
-        // --- Herdr: ctrl+alt, idéntico en los tres sistemas ---
-        case HRD_PFX:    return LCTL(KC_B);
-        case HRD_LEFT:   return LCTL(LALT(KC_H));
-        case HRD_DOWN:   return LCTL(LALT(KC_J));
-        case HRD_UP:     return LCTL(LALT(KC_K));
-        case HRD_RIGHT:  return LCTL(LALT(KC_L));
-        case HRD_ZOOM:   return LCTL(LALT(KC_Z));
-        case HRD_SPLV:   return LCTL(LALT(KC_D));
-        case HRD_SPLH:   return LCTL(LALT(LSFT(KC_D)));
-        case HRD_CLOSE:  return LCTL(LALT(KC_X));
-        case HRD_NEW:    return LCTL(LALT(KC_C));
-        case HRD_TABP:   return LCTL(LALT(KC_P));
-        case HRD_TABN:   return LCTL(LALT(KC_N));
-        case HRD_WS:     return LCTL(LALT(KC_W));
-        case HRD_GOTO:   return LCTL(LALT(KC_G));
-        case HRD_DETACH: return LCTL(LALT(KC_Q));
+        // --- Rex: ctrl+alt, idéntico en los tres sistemas ---
+        case REX_PFX:    return LCTL(KC_B);
+        case REX_LEFT:   return LCTL(LALT(KC_H));
+        case REX_DOWN:   return LCTL(LALT(KC_J));
+        case REX_UP:     return LCTL(LALT(KC_K));
+        case REX_RIGHT:  return LCTL(LALT(KC_L));
+        case REX_ZOOM:   return LCTL(LALT(KC_Z));
+        case REX_SPLV:   return LCTL(LALT(KC_D));
+        case REX_SPLH:   return LCTL(LALT(LSFT(KC_D)));
+        case REX_CLOSE:  return LCTL(LALT(KC_X));
+        case REX_NEW:    return LCTL(LALT(KC_C));
+        case REX_TABP:   return LCTL(LALT(KC_P));
+        case REX_TABN:   return LCTL(LALT(KC_N));
+        case REX_WS:     return LCTL(LALT(KC_W));
+        case REX_GOTO:   return LCTL(LALT(KC_G));
+        case REX_DETACH: return LCTL(LALT(KC_Q));
     }
     return KC_NO;
 }
@@ -167,46 +183,47 @@ static uint16_t os_chord(uint16_t keycode) {
 // ---------------------------------------------------------------------------
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-  // BASE. Cambios respecto a tu layout: la tecla de Bloq Mayús pasa de
-  // KC_LEFT_CTRL a U_APP (Cmd en mac, Ctrl en PC) y KC_DELETE (arriba a la
-  // derecha) pasa a KC_RIGHT_CTRL, que es Ctrl de verdad en los tres sistemas.
-  // Delete sigue disponible en la capa NAV.
+  // BASE. La tecla de Bloq Mayús es U_APP (Cmd en mac, Ctrl en PC) y la de
+  // arriba a la derecha es KC_RIGHT_CTRL, Ctrl de verdad en los tres sistemas.
+  // Nav y Sym solo están activas mientras se sostienen.
   [L_BASE] = LAYOUT_voyager(
     KC_ESCAPE,      KC_1,           KC_2,           KC_3,           KC_4,           KC_5,                                           KC_6,           KC_7,           KC_8,           KC_9,           KC_0,           KC_RIGHT_CTRL,
     KC_TAB,         KC_Q,           KC_W,           KC_E,           KC_R,           KC_T,                                           KC_Y,           KC_U,           KC_I,           KC_O,           KC_P,           KC_ENTER,
     U_APP,          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           ES_NTIL,        ES_ACUT,
     KC_LEFT_SHIFT,  KC_Z,           KC_X,           KC_C,           KC_V,           KC_B,                                           KC_N,           KC_M,           KC_COMMA,       KC_DOT,         ES_MINS,        KC_RIGHT_SHIFT,
-                                                    KC_BSPC,        TT(L_NAV),                                      TT(L_SYM),      KC_SPACE
+                                                    KC_BSPC,        MO(L_NAV),                                      MO(L_SYM),      KC_SPACE
   ),
 
-  // NAV. Mano izquierda: acciones sobre el documento y la aplicación.
-  // Mano derecha: movimiento. Filas 2-3 dentro del texto, fila 4 entre
-  // contenedores (aplicaciones, ventanas, escritorios).
+  // NAV. Mano izquierda: lo que se usa con el ratón en la derecha. Fila
+  // superior para moverse entre apps, pestañas y escritorios; fila de inicio
+  // con modificadores one-shot; fila inferior para editar.
+  // Mano derecha: movimiento dentro del texto, y debajo lo que no se usa con
+  // el ratón en la mano (zoom, captura, ventana, vista general).
   [L_NAV] = LAYOUT_voyager(
     KC_ESCAPE,      KC_F1,          KC_F2,          KC_F3,          KC_F4,          KC_F5,                                          KC_F6,          KC_F7,          KC_F8,          KC_F9,          KC_F10,         KC_F11,
-    KC_TAB,         LCTL(LSFT(KC_TAB)),LCTL(KC_TAB),U_ZOUT,         U_ZIN,          U_SHOT,                                         U_LNST,         KC_PAGE_UP,     KC_UP,          KC_PGDN,        U_LNEND,        KC_ENTER,
-    KC_TRANSPARENT, KC_LEFT_GUI,    KC_LEFT_ALT,    KC_LEFT_CTRL,   KC_LEFT_SHIFT,  KC_RIGHT_ALT,                                   U_WLFT,         KC_LEFT,        KC_DOWN,        KC_RIGHT,       U_WRGT,         KC_DELETE,
-    KC_TRANSPARENT, U_UNDO,         U_CUT,          U_COPY,         U_PASTE,        U_REDO,                                         U_APPSW,        U_WINN,         U_DESKL,        U_DESKR,        U_MSN,          KC_TRANSPARENT,
+    KC_TAB,         U_APPSW,        LCTL(LSFT(KC_TAB)),LCTL(KC_TAB),U_DESKL,        U_DESKR,                                        U_LNST,         KC_PAGE_UP,     KC_UP,          KC_PGDN,        U_LNEND,        KC_ENTER,
+    KC_RIGHT_ALT,   U_OAPP,         OSM(MOD_LALT),  OSM(MOD_LCTL),  OSM(MOD_LSFT),  U_OWM,                                          U_WLFT,         KC_LEFT,        KC_DOWN,        KC_RIGHT,       U_WRGT,         KC_DELETE,
+    KC_TRANSPARENT, U_UNDO,         U_CUT,          U_COPY,         U_PASTE,        U_REDO,                                         U_ZOUT,         U_ZIN,          U_SHOT,         U_WINN,         U_MSN,          KC_TRANSPARENT,
                                                     U_DWBK,         KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_SPACE
   ),
 
-  // SYM. Mano izquierda intacta respecto a tu layout salvo el backslash.
-  // Mano derecha: se eliminaron el ! y el ? duplicados y se rellenó la fila 4.
+  // SYM. Izquierda: aperturas en la fila de inicio y cierres debajo.
+  // Derecha: en la fila de inicio lo que más se teclea al programar.
   [L_SYM] = LAYOUT_voyager(
     KC_TRANSPARENT, ES_IEXL,        ES_IQUE,        ES_QUOT,        ES_QUES,        ES_GRV,                                         ES_EURO,        ES_DQUO,        ES_PERC,        ES_DLR,         ES_UNDS,        KC_TRANSPARENT,
     KC_TRANSPARENT, ES_PIPE,        ES_AT,          ES_HASH,        ES_TILD,        ES_AMPR,                                        ES_PLUS,        ES_MINS,        ES_SLSH,        ES_ASTR,        ES_MORD,        KC_ENTER,
-    KC_TRANSPARENT, ES_LCBR,        ES_LBRC,        ES_LPRN,        ES_LABK,        ES_EQL,                                         KC_AUDIO_VOL_DOWN,KC_AUDIO_VOL_UP,KC_AUDIO_MUTE, KC_MEDIA_PLAY_PAUSE,KC_MEDIA_PREV_TRACK,KC_MEDIA_NEXT_TRACK,
-    KC_TRANSPARENT, ES_RCBR,        ES_RBRC,        ES_RPRN,        ES_RABK,        U_BSLS,                                         ES_CIRC,        ES_DIAE,        ES_SCLN,        ES_COLN,        ES_CCED,        KC_TRANSPARENT,
+    KC_TRANSPARENT, ES_LCBR,        ES_LBRC,        ES_LPRN,        ES_LABK,        ES_EQL,                                         ES_SCLN,        ES_COLN,        ES_EQL,         ES_EXLM,        ES_QUES,        KC_TRANSPARENT,
+    KC_TRANSPARENT, ES_RCBR,        ES_RBRC,        ES_RPRN,        ES_RABK,        U_BSLS,                                         ES_CIRC,        ES_DIAE,        KC_TRANSPARENT, KC_TRANSPARENT, ES_CCED,        KC_TRANSPARENT,
                                                     KC_BSPC,        KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_SPACE
   ),
 
   // META. Mantén los dos pulgares interiores a la vez.
-  // Izquierda: sistema, host, LEDs. Derecha: Herdr sobre h/j/k/l reales.
+  // Izquierda: multimedia, host, LEDs. Derecha: Rex sobre h/j/k/l reales.
   [L_META] = LAYOUT_voyager(
-    QK_BOOT,        KC_NO,          KC_NO,          KC_NO,          U_DISPL,        U_DISPR,                                        KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
-    KC_NO,          U_OSAUTO,       U_OSMAC,        U_OSWIN,        U_OSLIN,        U_OSDBG,                                        HRD_SPLH,       HRD_SPLV,       HRD_NEW,        HRD_TABP,       HRD_TABN,       KC_ENTER,
-    KC_NO,          RM_TOGG,        RM_NEXT,        RM_HUEU,        RM_VALU,        TOGGLE_LAYER_COLOR,                             HRD_LEFT,       HRD_DOWN,       HRD_UP,         HRD_RIGHT,      HRD_ZOOM,       KC_NO,
-    KC_NO,          EE_CLR,         RGB_SLD,        RM_HUED,        RM_VALD,        KC_NO,                                          HRD_PFX,        HRD_CLOSE,      HRD_DETACH,     HRD_WS,         HRD_GOTO,       KC_NO,
+    QK_BOOT,        KC_AUDIO_VOL_DOWN,KC_AUDIO_VOL_UP,KC_AUDIO_MUTE,KC_MEDIA_PLAY_PAUSE,KC_MEDIA_NEXT_TRACK,                                       KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
+    KC_NO,          U_OSAUTO,       U_OSMAC,        U_OSWIN,        U_OSLIN,        U_OSDBG,                                        REX_SPLH,       REX_SPLV,       REX_NEW,        REX_TABP,       REX_TABN,       KC_ENTER,
+    KC_NO,          RM_TOGG,        RM_NEXT,        RM_HUEU,        RM_VALU,        TOGGLE_LAYER_COLOR,                             REX_LEFT,       REX_DOWN,       REX_UP,         REX_RIGHT,      REX_ZOOM,       KC_NO,
+    KC_NO,          EE_CLR,         RGB_SLD,        RM_HUED,        RM_VALD,        KC_MEDIA_PREV_TRACK,                                       REX_PFX,        REX_CLOSE,      REX_DETACH,     REX_WS,         REX_GOTO,       KC_NO,
                                                     KC_NO,          KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_NO
   ),
 };
@@ -230,7 +247,7 @@ static uint8_t  appsw_mod    = 0;
 
 static void appsw_tap(void) {
     if (!appsw_active) {
-        appsw_mod = host_is_mac() ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LALT);
+        appsw_mod = os_mod(U_APPSW);
         register_mods(appsw_mod);
         appsw_active = true;
     }
@@ -246,11 +263,66 @@ static void appsw_task(void) {
 }
 
 // ---------------------------------------------------------------------------
+// One-shot con modificador según el host
+// ---------------------------------------------------------------------------
+// OSM() fija el modificador al compilar, así que App y WM, que cambian con el
+// host, imitan aquí su comportamiento: un toque aplica el modificador a la
+// siguiente tecla (y se encadena con los OSM nativos); sostenido actúa como
+// modificador normal en cuanto se pulsa otra tecla o pasa TAPPING_TERM, para
+// que también sirva con clics de ratón.
+typedef struct {
+    bool     down;   // la tecla está pulsada
+    bool     held;   // ya actúa como modificador sostenido
+    uint8_t  mods;   // los registrados en la pulsación, por si cambia el host
+    uint16_t timer;
+} osm_state_t;
+
+static osm_state_t osm[2];  // 0: U_OAPP, 1: U_OWM
+
+static void osm_hold_all(void) {
+    for (int i = 0; i < 2; i++) {
+        if (osm[i].down && !osm[i].held) {
+            register_mods(osm[i].mods);
+            osm[i].held = true;
+        }
+    }
+}
+
+static void osm_event(uint16_t keycode, bool pressed) {
+    osm_state_t *o = &osm[keycode == U_OWM];
+    if (pressed) {
+        *o = (osm_state_t){.down = true, .mods = os_mod(keycode), .timer = timer_read()};
+    } else if (o->down) {
+        if (o->held) {
+            unregister_mods(o->mods);
+        } else {
+            add_oneshot_mods(o->mods);
+        }
+        o->down = false;
+    }
+}
+
+static void osm_task(void) {
+    for (int i = 0; i < 2; i++) {
+        if (osm[i].down && !osm[i].held && timer_elapsed(osm[i].timer) > TAPPING_TERM) {
+            register_mods(osm[i].mods);
+            osm[i].held = true;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // process_record_user
 // ---------------------------------------------------------------------------
 static uint8_t u_app_mod = 0;
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    // Otra tecla pulsada con un one-shot propio abajo: el one-shot pasa a
+    // modificador sostenido antes de que se procese esa tecla.
+    if (record->event.pressed && keycode != U_OAPP && keycode != U_OWM) {
+        osm_hold_all();
+    }
+
     switch (keycode) {
     case QK_MODS ... QK_MODS_MAX:
         // Las teclas de consumo (volumen, media) con modificadores se
@@ -280,12 +352,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // pulsación para liberar el mismo al soltar, aunque el host cambie.
     case U_APP:
         if (record->event.pressed) {
-            u_app_mod = host_is_mac() ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
+            u_app_mod = os_mod(U_APP);
             register_mods(u_app_mod);
         } else {
             unregister_mods(u_app_mod);
             u_app_mod = 0;
         }
+        return false;
+
+    case U_OAPP:
+    case U_OWM:
+        osm_event(keycode, record->event.pressed);
         return false;
 
     case U_APPSW:
@@ -339,6 +416,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void matrix_scan_user(void) {
     appsw_task();
+    osm_task();
 }
 
 // ---------------------------------------------------------------------------

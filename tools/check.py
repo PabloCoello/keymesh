@@ -67,12 +67,12 @@ def main():
 
     start = src.index("enum custom_keycodes")
     blk = src[start:src.index("// ---", start)]
-    declared = set(re.findall(r"\b(U_[A-Z_]+|HRD_[A-Z_]+)\b", blk))
-    handled = set(re.findall(r"case (U_[A-Z_]+|HRD_[A-Z_]+):", src))
+    declared = set(re.findall(r"\b(U_[A-Z_]+|REX_[A-Z_]+)\b", blk))
+    handled = set(re.findall(r"case (U_[A-Z_]+|REX_[A-Z_]+):", src))
     if declared - handled:
         problems.append("declarados pero sin tratar: "
                         + ", ".join(sorted(declared - handled)))
-    used_anywhere = set(re.findall(r"\b(U_[A-Z_]+|HRD_[A-Z_]+)\b", src))
+    used_anywhere = set(re.findall(r"\b(U_[A-Z_]+|REX_[A-Z_]+)\b", src))
     if used_anywhere - declared:
         problems.append("usados sin declarar: "
                         + ", ".join(sorted(used_anywhere - declared)))
@@ -84,7 +84,7 @@ def main():
     placed = {k for _, keys in layers for k in keys}
     unlabelled = sorted(
         k for k in placed
-        if k not in gc.LABELS and k not in gc.HERDR
+        if k not in gc.LABELS and k not in gc.REX
         and not re.match(r"^KC_(F\d+|\w)$", k))
     if unlabelled:
         problems.append("sin etiqueta en la chuleta: " + ", ".join(unlabelled))

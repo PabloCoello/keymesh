@@ -65,6 +65,10 @@ enum {
 #define S(kc)    LSFT(kc)
 #define ALGR(kc) (0x1400 | (kc))
 #define TT(n)    (0x5200 | (n))
+#define MO(n)    (0x5220 | (n))
+#define OSM(m)   (0x52A0 | (m))
+#define HYPR(kc) (0x0F00 | (kc))
+#define TAPPING_TERM 200
 
 typedef enum { OS_UNSURE, OS_LINUX, OS_WINDOWS, OS_MACOS, OS_IOS } os_variant_t;
 os_variant_t detected_host_os(void);
@@ -72,6 +76,7 @@ os_variant_t detected_host_os(void);
 void     register_mods(uint8_t m);
 void     unregister_mods(uint8_t m);
 void     add_mods(uint8_t m);
+void     add_oneshot_mods(uint8_t m);
 void     del_mods(uint8_t m);
 void     send_keyboard_report(void);
 void     wait_ms(uint16_t ms);

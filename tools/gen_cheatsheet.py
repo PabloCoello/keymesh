@@ -17,7 +17,7 @@ LEDMAP = os.path.join(ROOT, "ledmap.h")
 DST = os.path.join(ROOT, "chuleta.html")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from labels import LAYER_TITLES, LABELS, CHORDS, HERDR, SUBS
+from labels import LAYER_TITLES, LABELS, CHORDS, REX, SUBS
 from led_order import to_key_order
 
 # Tonos base por sistema, replicando base_hue() de keymap.c
@@ -74,11 +74,11 @@ for name, keys in layers:
 
 # --- comprobación de deriva: cada keycode con chord debe existir en el enum ---
 enum_block = src[src.index("enum custom_keycodes"):src.index("// ---", src.index("enum custom_keycodes"))]
-enum_names = set(re.findall(r"\b(U_[A-Z_]+|HRD_[A-Z_]+)\b", enum_block))
-unknown = (set(CHORDS) | set(HERDR)) - enum_names
+enum_names = set(re.findall(r"\b(U_[A-Z_]+|REX_[A-Z_]+)\b", enum_block))
+unknown = (set(CHORDS) | set(REX)) - enum_names
 assert not unknown, f"en la tabla pero no en el firmware: {sorted(unknown)}"
-used = {k for _, keys in layers for k in keys if k.startswith(("U_", "HRD_"))}
-missing = used - set(CHORDS) - set(HERDR) - {
+used = {k for _, keys in layers for k in keys if k.startswith(("U_", "REX_"))}
+missing = used - set(CHORDS) - set(REX) - {
     "U_OSAUTO", "U_OSMAC", "U_OSWIN", "U_OSLIN", "U_OSDBG"}
 assert not missing, f"en el firmware pero sin describir: {sorted(missing)}"
 
@@ -103,8 +103,8 @@ def hsv_hex(h, s, v):
 def label(k):
     if k in LABELS:
         return LABELS[k]
-    if k in HERDR:
-        return HERDR[k][0]
+    if k in REX:
+        return REX[k][0]
     m = re.match(r"^KC_F(\d+)$", k)
     if m:
         return "F" + m.group(1)
@@ -131,8 +131,8 @@ for name, keys in layers:
         if k in CHORDS:
             key["chords"] = list(CHORDS[k])
             key["osdep"] = True
-        elif k in HERDR:
-            key["sub"] = HERDR[k][1]
+        elif k in REX:
+            key["sub"] = REX[k][1]
         elif k in SUBS:
             key["sub"] = SUBS[k]
         entry["keys"].append(key)
@@ -414,4 +414,4 @@ render();
 open(DST, "w", encoding="utf-8").write(html)
 print(f"escrito {DST} ({len(html)} bytes)")
 print(f"capas: {[l['id'] for l in model['layers']]}")
-print(f"teclas dependientes del sistema: {len(CHORDS)} | teclas de Herdr: {len(HERDR)}")
+print(f"teclas dependientes del sistema: {len(CHORDS)} | teclas de Rex: {len(REX)}")

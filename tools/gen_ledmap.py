@@ -77,8 +77,7 @@ SYM_MEDIA = (215, 220, 185)   # volumen y reproducción
 META_SYS  = (0, 255, 200)     # arranque, EEPROM
 META_OS   = (128, 255, 210)   # selección de host
 META_RGB  = (43, 255, 175)    # LEDs
-META_HRD  = (170, 255, 215)   # Herdr
-META_WIN  = (20, 255, 220)    # mover ventanas entre pantallas
+META_REX  = (170, 255, 215)   # Rex
 
 
 def is_blank(k):
@@ -94,14 +93,14 @@ def color_base(k):
 def color_nav(k):
     if k.startswith("KC_F") and k[4:].isdigit():
         return NAV_FN
-    if k in ("KC_LEFT_GUI", "KC_LEFT_ALT", "KC_LEFT_CTRL", "KC_LEFT_SHIFT", "KC_RIGHT_ALT"):
+    if k in ("KC_RIGHT_ALT", "U_OAPP", "U_OWM") or k.startswith("OSM("):
         return NAV_MOD
     if k in ("U_APPSW", "U_WINN", "U_DESKL", "U_DESKR", "U_MSN"):
         return NAV_WIN
     if k in ("U_UNDO", "U_REDO", "U_CUT", "U_COPY", "U_PASTE", "U_ZIN", "U_ZOUT", "U_SHOT"):
         return NAV_EDIT
-    if k.startswith("LCTL("):
-        return NAV_EDIT
+    if k.startswith("LCTL("):       # pestaña anterior / siguiente
+        return NAV_WIN
     return NAV_MOVE
 
 
@@ -113,10 +112,10 @@ def color_sym(idx, k):
 
 
 def color_meta(k):
-    if k.startswith("HRD_"):
-        return META_HRD
-    if k.startswith("U_DISP"):
-        return META_WIN
+    if k.startswith("REX_"):
+        return META_REX
+    if k.startswith("KC_AUDIO") or k.startswith("KC_MEDIA"):
+        return SYM_MEDIA
     if k.startswith("U_OS"):
         return META_OS
     if k.startswith("RGB_") or k.startswith("RM_") or k == "TOGGLE_LAYER_COLOR":

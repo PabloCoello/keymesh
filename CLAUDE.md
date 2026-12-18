@@ -8,14 +8,16 @@ macOS aunque el chord que envía sea distinto.
 ## Contexto de hardware y entorno
 
 - Teclado: ZSA Voyager, 52 teclas, split. Layout de Oryx `mXGVj/6aMO7E`.
-- Tres equipos conmutados con un ATEN: macOS, Ubuntu (GNOME) y Windows.
+- Tres equipos conmutados con un ATEN: macOS, Ubuntu y Windows.
+- Gestor de ventanas: OmniWM en macOS (Hyper) y niri en Ubuntu (Super). Sus
+  atajos de escritorio y vista general los fija `os_chord()`; los ficheros
+  `~/.config/omniwm/settings.luau` y `config.kdl` de niri tienen que reflejarlos.
 - Los tres anfitriones usan el layout de teclado **español ISO**.
 - Monitores: un LG DualUp más un segundo monitor. Mover ventanas entre
   pantallas es un caso de uso real, no teórico.
-- Multiplexor de terminal: Herdr (herdr.dev), versión 0.8.2 al escribir esto.
-- El usuario está aprendiendo mecanografía y sus errores se concentran en las
-  teclas de índice (b, y, f, j). Esto condiciona decisiones de diseño: ver
-  invariantes.
+- Multiplexor de terminal: Rex en macOS y Windows; en Ubuntu, Ghostty con los
+  mismos chords `ctrl+alt` para paneles y pestañas. `herdr-config.toml` queda
+  como histórico.
 
 ## Cómo se trabaja en este repo
 
@@ -66,14 +68,16 @@ máquina sin Python. Si editas `keymap.c`, ejecuta `make` antes de commitear.
 **El swap de Cmd y Ctrl de macOS tiene que estar desactivado en Ajustes del
 Sistema.** El firmware asume que recibe keycodes honestos. macOS aplica ese
 remapeo por dispositivo a nivel HID, así que afecta a todo lo que manda el
-teclado, incluido el prefijo `ctrl+b` de Herdr y las cadenas `ctrl+alt`. Fue el
+teclado, incluido el prefijo `ctrl+b` de Rex y las cadenas `ctrl+alt`. Fue el
 origen del bug que motivó esta reescritura.
 
-**`os_chord()` en `keymap.c` es la única fuente de verdad de las diferencias
-entre sistemas.** Si un atajo difiere entre anfitriones, se añade un keycode
-propio y se resuelve ahí. No metas condicionales de sistema en otros sitios.
+**`os_chord()` y `os_mod()` en `keymap.c` son la única fuente de verdad de las
+diferencias entre sistemas.** Si un atajo difiere entre anfitriones, se añade
+un keycode propio y se resuelve en `os_chord()`; si es un modificador (App,
+WM, el del conmutador de apps), en `os_mod()`. No metas condicionales de
+sistema en otros sitios.
 
-**`CHORDS` y `HERDR` en `tools/labels.py` duplican lo que dice `os_chord()`.**
+**`CHORDS` y `REX` en `tools/labels.py` duplican lo que dice `os_chord()`.**
 Es duplicación consciente: la chuleta necesita el texto legible. `make check`
 falla si aparece un keycode sin etiqueta, pero **no** puede detectar que el
 texto de la etiqueta miente. Si cambias un chord en `os_chord()`, cambia
@@ -102,11 +106,17 @@ configuración ahí y no se ha verificado que no colisione. El override manual d
 sistema vive en RAM y se pierde al conmutar de máquina, que es justo cuando la
 detección automática vuelve a ejecutarse.
 
-**Nada de home-row mods, y mod-taps solo con motivo.** Quien usa este layout
-está aprendiendo mecanografía y falla en las teclas de índice. Añadir
-modificadores a la fila de inicio empeoraría eso, y los mod-taps producen
-fallos difíciles de diagnosticar mientras la pulsación aún no es regular. El
-cluster de modificadores de la capa NAV cubre el caso sin tocar la base.
+**Nada de home-row mods ni de capas fijables.** Los modificadores viven en la
+fila de inicio de Nav como one-shot: un toque aplica el modificador a la
+siguiente tecla y sostenido actúa como modificador normal. Nav y Sym son
+`MO()`: activas solo mientras se sostienen, sin `TT()` ni `TAPPING_TOGGLE`,
+porque fijar una capa con un roce del pulgar deja de escribir letras. Decidido
+en la revisión del layout v2 (diciembre de 2026).
+
+**Un modificador sostenido va por `register_mods()`.** Hyper solo, sin tecla,
+no es un keycode de 16 bits; los chords con tecla (`HYPR(KC_O)`) sí van por
+`register_code16()` desde `os_chord()`. Los one-shot de App y WM son propios
+(`U_OAPP`, `U_OWM`) porque `OSM()` fija el modificador al compilar.
 
 **Oryx es unidireccional.** Exporta código fuente, no lo importa, y no tiene
 casilla para escribir un keycode arbitrario. `keymap.c` es la fuente de verdad;
@@ -121,5 +131,5 @@ argentinos.
 
 Comentarios en el código en español, y solo donde expliquen un *por qué* que no
 se deduzca del código. Los chords de `os_chord()` llevan comentario cuando el
-atajo no es obvio (por ejemplo que en GNOME el cambio de espacio de trabajo es
-Super+PgUp y no Ctrl+Alt+flechas).
+atajo no es obvio (por ejemplo que niri apila los escritorios en vertical y por
+eso cambia con Super+PgUp/PgDn y no con flechas).
