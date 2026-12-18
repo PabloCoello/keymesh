@@ -2,7 +2,12 @@
 
 Reescritura del layout `mXGVj/6aMO7E` para que el mismo firmware se comporte
 bien en los tres sistemas que conmutas con el ATEN, con capa dedicada para
-Herdr.
+Rex, el multiplexor de terminal.
+
+El layout actual es la versión 2 (diciembre de 2026): Nav concentra en la mano
+izquierda lo que antes pedía soltar el ratón, sus modificadores son de un
+toque, y el gestor de ventanas pasa a ser OmniWM en macOS y niri en Ubuntu. La
+sección 5 resume qué cambió en cada versión.
 
 ---
 
@@ -14,12 +19,13 @@ a todo lo que envía el Voyager. Tu tecla de siguiente pestaña era
 `LCTL(KC_TAB)`; con el swap llega al sistema como Cmd+Tab, que es el conmutador
 de aplicaciones. No es que la tecla esté mal: es que el swap la reescribe.
 
-El mismo swap rompe otras cosas, y esto importa más ahora que usas Herdr:
+El mismo swap rompe otras cosas, y esto importa más con un multiplexor de
+terminal que vive en `ctrl`:
 
 | Lo que quieres pulsar | Lo que llega a macOS con el swap |
 |---|---|
-| Ctrl+B (prefijo de Herdr) | Cmd+B |
-| Ctrl+Alt+H (chord directo de Herdr) | Cmd+Alt+H |
+| Ctrl+B (prefijo de Rex) | Cmd+B |
+| Ctrl+Alt+H (chord directo de Rex) | Cmd+Alt+H |
 | Ctrl+←/→ (cambiar de Space) | Cmd+←/→ |
 | Ctrl+A, Ctrl+C, Ctrl+R en terminal | Cmd+A, Cmd+C, Cmd+R |
 
@@ -55,24 +61,47 @@ guardar, buscar. Su significado es el mismo en los tres sistemas aunque el
 código que envía cambie.
 
 **Un Ctrl de verdad.** La tecla de arriba a la derecha es `KC_RIGHT_CTRL`, Ctrl
-real en los tres sistemas. Es la que usan el prefijo de Herdr, los chords
-`ctrl+alt`, Ctrl+A y Ctrl+C en terminal, y Ctrl+←/→ en macOS. Está en la mano
+real en los tres sistemas. Es la que usan el prefijo de Rex, Ctrl+A y Ctrl+C
+en terminal y los atajos de shell y editor. Está en la mano
 derecha a propósito: casi todos los atajos de terminal (Ctrl+A, B, C, D, E, R,
 W, Z) son letras de la mano izquierda, así que el pulgar y el meñique no
 compiten.
 
+**Modificadores de un toque en Nav.** La fila de inicio izquierda de Nav tiene
+App, Alt, Ctrl, Shift y WM como modificadores one-shot. Un toque aplica el
+modificador a la siguiente tecla, y varios toques seguidos se suman: Ctrl,
+Shift y luego P manda Ctrl+Shift+P. Sostenido, cada uno funciona como un
+modificador normal, también para hacer clic con el ratón. App manda Cmd en
+macOS y Ctrl en PC, igual que la tecla de Bloq Mayús. WM es el modificador del
+gestor de ventanas: Hyper (⌃⌥⇧⌘ a la vez) en macOS, Super en Ubuntu y Win en
+Windows. Con WM y las flechas se mueve el foco entre ventanas; con WM, Shift y
+las flechas se mueve la ventana, también a la otra pantalla.
+
+El reparto de modificadores es el mismo en los tres sistemas:
+
+| Uso | macOS | Ubuntu | Windows |
+|---|---|---|---|
+| Atajos de aplicación (App) | Cmd | Ctrl | Ctrl |
+| Gestor de ventanas (WM) | Hyper | Super | Win |
+| Paneles y pestañas del terminal | Ctrl+Opt | Ctrl+Alt | Ctrl+Alt |
+| Shell y editor | Ctrl | Ctrl | Ctrl |
+| Componer caracteres | Opt | AltGr | AltGr |
+
+Opción queda solo para componer caracteres porque en el layout español de mac
+escribe `|`, `@` y `#`, y porque Opt+←/→ es el salto de palabra. Por eso los
+atajos de OmniWM, que por defecto usan Opción, se pasan a Hyper (sección 7).
+
 **Keycodes semánticos.** Donde el atajo no es "el mismo con otro modificador"
 sino un chord distinto, hay un keycode propio que se resuelve por sistema:
 
-| Tecla | macOS | Windows | Ubuntu (GNOME) |
+| Tecla | macOS (OmniWM) | Windows | Ubuntu (niri) |
 |---|---|---|---|
 | Inicio / Fin de línea | Cmd+←/→ | Home / End | Home / End |
 | Palabra izq./der. | Opt+←/→ | Ctrl+←/→ | Ctrl+←/→ |
 | Borrar palabra atrás | Opt+Retroceso | Ctrl+Retroceso | Ctrl+Retroceso |
-| Escritorio ant./sig. | Ctrl+←/→ | Win+Ctrl+←/→ | Super+PgUp/PgDn |
+| Escritorio ant./sig. | Hyper+PgUp/PgDn | Win+Ctrl+←/→ | Super+PgUp/PgDn |
 | Siguiente ventana de la app | Cmd+º | Alt+Tab | Alt+º |
-| Exposé / Task View | Ctrl+↑ | Win+Tab | Super |
-| Mover a la otra pantalla | Ctrl+Opt+Cmd+←/→ | Win+Shift+←/→ | Shift+Super+←/→ |
+| Vista general | Hyper+O | Win+Tab | Super+O |
 | Captura de región | Cmd+Shift+4 | Win+Shift+S | Shift+ImprPant |
 | Backslash | AltGr+6 | AltGr+º | AltGr+º |
 
@@ -107,57 +136,63 @@ podido determinarlo. Las dos teclas modificadoras salen con un tono desplazado.
                                                       Retr        →NAV   ║         →SYM     Espacio
 ```
 
+Nav y Sym solo están activas mientras se sostiene su pulgar.
+
 ### NAV
 
 ```
        Esc          F1          F2          F3          F4          F5   ║           F6          F7          F8          F9         F10         F11
-       Tab       Pest←       Pest→       Zoom−       Zoom+     Captura   ║       Inicio        PgUp           ↑        PgDn         Fin       Enter
-         ·         Gui         Alt        Ctrl       Shift       AltGr   ║         ⇤pal           ←           ↓           →        pal⇥        Supr
-         ·        Undo      Cortar      Copiar       Pegar        Redo   ║         App↹    Ventana→       Escr←       Escr→      Exposé           ·
+       Tab        App↹       Pest←       Pest→       Escr←       Escr→   ║       Inicio        PgUp           ↑        PgDn         Fin       Enter
+     AltGr     App 1×★      Alt 1×     Ctrl 1×    Shift 1×      WM 1×★   ║         ⇤pal           ←           ↓           →        pal⇥        Supr
+         ·        Undo      Cortar      Copiar       Pegar        Redo   ║        Zoom−       Zoom+     Captura    Ventana→       Vista           ·
                                                  Borra-pal           ·   ║            ·     Espacio
 ```
+
+Mano izquierda: arriba, moverse entre aplicaciones, pestañas y escritorios; en
+la fila de inicio, los modificadores de un toque; abajo, edición. Es lo que se
+usa con el ratón en la mano derecha, así que no hace falta soltarlo. Mano
+derecha: movimiento dentro del texto, y en la fila inferior lo que no se usa
+con el ratón en la mano.
 
 ### SYM
 
 ```
          ·           ¡           ¿           '           ?           `   ║            €           "           %           $           _           ·
          ·           |           @           #           ~           &   ║            +           -           /           *           º       Enter
-         ·           {           [           (           <           =   ║         Vol−        Vol+        Mute        Play         Ant         Sig
-         ·           }           ]           )           >           \   ║            ^           ¨           ;           :           ç           ·
+         ·           {           [           (           <           =   ║            ;           :           =           !           ?           ·
+         ·           }           ]           )           >           \   ║            ^           ¨           ·           ·           ç           ·
                                                       Retr           ·   ║            ·     Espacio
 ```
+
+Mano izquierda: aperturas en la fila de inicio y cierres justo debajo. Mano
+derecha: en la fila de inicio, lo que más se teclea al programar. El `=` está
+en las dos manos a propósito.
 
 ### META
 
 ```
-     FLASH                                           Pant←       Pant→   ║                                                                         
-               OS:auto      OS:mac      OS:win      OS:lin     OS:info   ║       H:splh      H:splv       H:new      H:tabp      H:tabn       Enter
-                LED on    LED modo       Tono+     Brillo+    LED capa   ║       H:left      H:down        H:up     H:right      H:zoom            
-              Borra EE    LED fijo       Tono−     Brillo−               ║        H:pfx     H:close    H:detach        H:ws      H:goto            
+     FLASH        Vol−        Vol+        Mute        Play         Sig   ║                                                                         
+               OS:auto      OS:mac      OS:win      OS:lin     OS:info   ║       R:splh      R:splv       R:new      R:tabp      R:tabn       Enter
+                LED on    LED modo       Tono+     Brillo+    LED capa   ║       R:left      R:down        R:up     R:right      R:zoom            
+              Borra EE    LED fijo       Tono−     Brillo−         Ant   ║        R:pfx     R:close    R:detach        R:ws      R:goto            
                                                                      ·   ║            ·            
 ```
 
-**META se enciende cuando NAV y SYM están activas a la vez.** No consume
-ninguna tecla: es un tri-layer. Con `TAPPING_TOGGLE 1` hay dos formas de
-llegar:
+**META se enciende al sostener NAV y SYM a la vez.** No consume ninguna tecla:
+es un tri-layer, y se apaga al soltar cualquiera de los dos pulgares.
 
-- mantener los dos pulgares interiores, y soltar al terminar;
-- tocar NAV, tocar SYM, y quedarte ahí.
-
-La segunda deja las tres capas fijadas. Para salir hay que apagar las dos:
-tocar NAV la quita y META se apaga con ella, pero SYM sigue activa hasta que
-la toques también.
-
-Mano izquierda de META: mover ventanas entre pantallas, forzar el sistema
-detectado, LEDs, y `FLASH` para entrar en modo bootloader.
-Mano derecha: Herdr, con el foco de panel sobre las teclas h j k l reales.
+Mano izquierda de META: multimedia, forzar el sistema detectado, LEDs, y
+`FLASH` para entrar en modo bootloader. Mano derecha: Rex, con el foco de
+panel sobre las teclas h j k l reales.
 
 `OS:info` escribe en pantalla el sistema detectado y si hay override manual.
 Úsala cuando algo se comporte raro tras conmutar el KVM.
 
 ---
 
-## 5. Qué cambia respecto a tu layout anterior
+## 5. Qué cambió en cada versión
+
+### Versión 1: respecto al layout de Oryx
 
 | Antes | Ahora | Motivo |
 |---|---|---|
@@ -173,15 +208,28 @@ Mano derecha: Herdr, con el foco de panel sobre las teclas h j k l reales.
 | Fila 4 derecha de SYM vacía | `^ ¨ ; : ç` | `¨` hace falta para ü |
 | `TAPPING_TOGGLE` 5 (por defecto) | 1 | un toque fija la capa, otro la quita; mantener sigue dando momentánea |
 | LEDs uniformes por capa | por tecla, y color según el host | las capas se aprenden mirándolas |
-| 3 capas | 4, la nueva por tri-layer | Herdr y control del sistema |
+| 3 capas | 4, la nueva por tri-layer | multiplexor de terminal y control del sistema |
 
-Lo que **no** cambia: toda la mano izquierda de SYM (delimitadores y símbolos de
-programación), la disposición de flechas en NAV, el cluster de modificadores en
-la fila de inicio de NAV, y todas las letras y dígitos de la capa base.
+Las pestañas siguen siendo `LCTL(KC_TAB)`, sin condicional. Ctrl+Tab funciona
+igual en Chrome, Brave y Safari en los tres sistemas. El bug era el swap, no la
+tecla.
 
-Un detalle: las pestañas siguen siendo `LCTL(KC_TAB)`, sin condicional. Ctrl+Tab
-funciona igual en Chrome, Brave y Safari en los tres sistemas. El bug era el
-swap, no la tecla.
+### Versión 2: diciembre de 2026
+
+| Antes | Ahora | Motivo |
+|---|---|---|
+| `TT(L_NAV)` / `TT(L_SYM)` con `TAPPING_TOGGLE 1` | `MO(L_NAV)` / `MO(L_SYM)` | un roce del pulgar fijaba la capa y las letras dejaban de escribir |
+| Cluster Gui, Alt, Ctrl, Shift, AltGr en NAV | App, Alt, Ctrl, Shift y WM de un toque; AltGr en la columna exterior | los atajos de movilidad pedían las dos manos, y faltaban modificadores |
+| App↹, escritorios y pestañas repartidos entre las dos manos | fila superior izquierda de NAV | se usan con el ratón en la mano derecha |
+| Zoom y captura en la mano izquierda | fila inferior derecha de NAV | no se usan con el ratón en la mano |
+| Multimedia en la fila de inicio derecha de SYM | `; : = ! ?` en SYM; multimedia en META | son los símbolos más frecuentes al programar |
+| `Pant←` / `Pant→` en META (Rectangle) | WM+Shift+flechas | OmniWM y niri mueven la ventana de pantalla con la misma tecla |
+| Escritorios de macOS en Ctrl+←/→ (Spaces) | Hyper+PgUp/PgDn | OmniWM tiene escritorios propios y no usa los Spaces |
+| Exposé / Actividades | Vista general (Overview de OmniWM y niri) | cambio de gestor de ventanas |
+| `HRD_*` (Herdr) | `REX_*` (Rex), los mismos chords | Rex sustituye a Herdr |
+
+No cambian las letras, los dígitos, la mano izquierda de SYM, las flechas y la
+edición de NAV, ni los chords de la mano derecha de META.
 
 ---
 
@@ -285,40 +333,49 @@ nuevos. Si copias trozos de layouts antiguos, te dará error de compilación ah�
 
 ## 7. Ajustes en cada sistema
 
-**macOS.** Quita el swap de modificadores (sección 2). Para mover ventanas entre
-pantallas hace falta un gestor de ventanas: macOS no trae atajo nativo. Los
-chords de `Pant←` y `Pant→` son los valores por defecto de Rectangle
-(Ctrl+Opt+Cmd+←/→). Si usas otro, ajusta `U_DISPL` y `U_DISPR` en `keymap.c`.
+Varias teclas mandan atajos que el gestor de ventanas o el terminal no traen
+de fábrica y hay que darlos de alta. La tabla dice qué falta en cada sitio:
 
-Rectangle tiene dos juegos de atajos por defecto y **hay que quedarse en el
-heredado de Spectacle**, que es el que deja las mitades en Cmd+Opt+flechas. El
-otro, el que Rectangle llama «recomendado», pone mitades, cuartos y tercios en
-Ctrl+Opt+letra, que es la familia de los chords directos de Herdr: registra
-atajos globales y se come `ctrl+alt+j`, `k`, `c`, `d` y `g` antes de que Herdr
-los vea. Es decir, cinco teclas de la capa META moverían ventanas en vez de
-mover el foco de panel. Los dos atajos que este layout usa de verdad
-(Ctrl+Opt+Cmd+←/→) son iguales en ambos juegos.
+| Acción | macOS | Ubuntu | Windows |
+|---|---|---|---|
+| Foco entre ventanas | Hyper+flechas en OmniWM | Super+flechas, por defecto en niri | Win+flechas, nativo |
+| Mover la ventana | Hyper+Shift+flechas en OmniWM | Super+Shift+flechas en niri (por defecto usa Ctrl) | Win+Shift+flechas, nativo |
+| Escritorio ant./sig. | Hyper+PgUp/PgDn en OmniWM | Super+PgUp/PgDn, por defecto en niri | nativo |
+| Vista general | Hyper+O en OmniWM | Super+O, por defecto en niri | nativo |
+| Panel del terminal con flechas | Ctrl+Opt+flechas en Rex | Ctrl+Alt+flechas en Ghostty | Ctrl+Alt+flechas en Rex |
 
-El ajuste vive en `alternateDefaultShortcuts` (`false` = Spectacle, `true` =
-recomendado) y lo fija `make macos-rectangle` en dotmesh, junto con el resto de
-prefs de Rectangle. `make health` avisa si alguien lo cambia.
+**macOS.** Quita el swap de modificadores (sección 2). OmniWM se configura en
+`~/.config/omniwm/settings.luau`, que se recarga en caliente. Pasa a Hyper
+todos los atajos que OmniWM trae en Opción y en Ctrl+Opción: los de Opción
+chocan con `|`, `@`, `#` y con el salto de palabra, y los de Ctrl+Opción con
+los paneles de Rex. Un identificador de atajo que OmniWM no conozca hace que
+rechace el fichero entero, así que comprueba que la configuración se ha
+aplicado tras cada cambio. Rectangle ya no hace falta: OmniWM mueve las
+ventanas entre pantallas.
 
-**Ubuntu.** Comprueba en Configuración → Teclado → Atajos que Super+Page_Up y
-Super+Page_Down siguen siendo cambiar de espacio de trabajo, y que
-Shift+Super+←/→ es mover la ventana de monitor. GNOME ha cambiado estos
-valores por defecto entre versiones. Herdr documenta que Ctrl+Alt+flechas está
-ocupado por el cambio de espacio de trabajo en GNOME y que Ctrl+Alt+T abre un
-terminal en Ubuntu: el keymap no usa ninguno de los dos.
+**Ubuntu.** niri se configura en `~/.config/niri/config.kdl`, con Super como
+modificador. Sus valores por defecto ya cubren el foco, los escritorios y la
+vista general; falta mover la ventana con Super+Shift+flechas. Ghostty hace de
+terminal mientras Rex no tenga cliente de escritorio en Linux: configúralo con
+los mismos chords `ctrl+alt` que Rex para paneles y pestañas, y con Ctrl+C
+que copia si hay selección y, si no, interrumpe.
 
-**Windows.** No hay que tocar nada.
+**Windows.** El sistema no necesita ajustes. Ctrl+Alt equivale a AltGr en
+Windows, así que un chord `ctrl+alt` sobre una letra que compone carácter en
+el layout español (Ctrl+Alt+E escribe `€`) no llegaría a Rex. Las letras que
+usa la capa META (h j k l z d x c n p w g q) no deberían componer nada, pero no
+está verificado.
 
 ---
 
-## 8. Herdr
+## 8. Rex
 
-`herdr-config.toml` tiene el fragmento para `~/.config/herdr/config.toml`
-(`%APPDATA%\herdr\config.toml` en Windows). Mantiene todos los atajos de
-prefijo por defecto y añade los chords directos que coinciden con la capa META.
+Rex sustituye a Herdr como multiplexor de terminal. Su configuración, en
+`~/.config/rex/init.lua`, replica los chords que usaba Herdr: el prefijo
+`ctrl+b` y los chords directos `ctrl+alt+h/j/k/l/z/d/x/c/n/p/w/g`, que son los
+de la mano derecha de META. Además hay que darle de alta `ctrl+alt+flechas`
+para el foco de panel, que se llega con los modificadores de un toque de NAV.
+`herdr-config.toml` se conserva como histórico.
 
 La familia `ctrl+alt` no es una elección arbitraria. La documentación de Herdr
 0.8.2 explica que mapearon los atajos por defecto de diez terminales (Ghostty,
@@ -328,14 +385,11 @@ la única familia de modificadores que queda casi libre en todas partes: los
 terminales no la tocan, no le afecta la composición de la tecla Option en
 macOS, y se transmite incluso en terminales sin protocolo de teclado moderno.
 
-Consecuencia práctica: toda la capa Herdr son los mismos chords en los tres
-sistemas, sin una sola condicional en el firmware. Es la única parte del layout
-que no necesita detección de OS.
+Consecuencia práctica: la capa del multiplexor son los mismos chords en los
+tres sistemas, sin una sola condicional en el firmware.
 
-`H:pfx` manda el prefijo `ctrl+b` a secas, para llegar a cualquier acción que no
-esté en la capa. `prefix+?` te lista las activas.
-
-Tras editar el TOML: `herdr server reload-config`.
+`R:pfx` manda el prefijo `ctrl+b` a secas, para llegar a cualquier acción que
+no esté en la capa.
 
 ---
 
@@ -368,36 +422,42 @@ texto. Debe escribir el sistema correcto. Si sale "sin determinar" o el que no
 es, fuerza con `OS:mac` / `OS:win` / `OS:lin` y dímelo: hay parámetros que
 ajustar (`OS_DETECTION_DEBOUNCE`, ahora en 250 ms).
 
-**Navegación.** Pestaña siguiente y anterior en Brave. Cambio de escritorio.
-Conmutador de aplicaciones con toques repetidos sin soltar la capa. Mover una
-ventana del LG DualUp al otro monitor.
+**Modificadores de un toque.** En NAV, toca `Ctrl 1×`, suelta NAV y pulsa
+`A` en un terminal: debe ir al inicio de línea. Toca `Ctrl 1×` y `Shift 1×`
+seguidos y luego una letra: deben llegar los dos. Sostén `App 1×` y haz clic
+en un enlace: debe abrirse en otra pestaña.
 
-**Herdr.** Con Herdr abierto: `H:left` a `H:right` mueven el foco de panel,
-`H:new` abre pestaña, `H:splv` divide. Si un chord no hace nada, lo consumió el
-terminal o el escritorio antes de llegar a Herdr.
+**Navegación.** Pestaña siguiente y anterior en Brave. Cambio de escritorio.
+Conmutador de aplicaciones con toques repetidos sin soltar la capa. Vista
+general. Con `WM 1×` y las flechas, mover el foco entre ventanas; con `WM 1×`,
+`Shift 1×` y una flecha, llevar una ventana del LG DualUp al otro monitor.
+
+**Rex.** Con Rex abierto: `R:left` a `R:right` mueven el foco de panel,
+`R:new` abre pestaña, `R:splv` divide. Con `Ctrl 1×`, `Alt 1×` y una flecha
+también debe moverse el foco. Si un chord no hace nada, lo consumió el
+terminal o el escritorio antes de llegar a Rex.
 
 ---
 
 ## 10. Decisiones que quizá quieras cambiar
 
 **`Ctrl-real` está arriba a la derecha, que es un estiramiento del meñique.**
-Lo puse ahí porque es una tecla de uso deliberado, no continuo: la capa Herdr
-cubre el Ctrl de alta frecuencia. Si te resulta incómoda, la alternativa es
+Lo puse ahí porque es una tecla de uso deliberado, no continuo: el Ctrl de un
+toque de NAV y la capa META cubren el Ctrl de alta frecuencia. Si te resulta incómoda, la alternativa es
 convertir Enter en mod-tap. En `keymap.c`, capa `L_BASE`, cambia `KC_ENTER` por
 `RCTL_T(KC_ENTER)` y devuelve `KC_DELETE` a la posición de arriba a la derecha.
 No lo hice por defecto porque estás aprendiendo mecanografía y los mod-tap
 producen fallos difíciles de diagnosticar mientras la pulsación aún no es
 regular.
 
-**No puse home-row mods**, por lo mismo. Tus errores en keybr estaban en las
-teclas de índice (b, y, f, j); añadir modificadores a la fila de inicio ahora
-empeoraría eso. El cluster de modificadores de la capa NAV cubre el caso sin
-tocar la capa base.
+**No hay home-row mods.** En la versión 1 se descartaron porque la
+mecanografía aún no era regular. En la versión 2 se volvió a plantear y se
+eligieron los modificadores de un toque en NAV: dan cualquier modificador sin
+mantener nada y no añaden retardo a las letras de la capa base.
 
-**Un roce del pulgar fija la capa.** Es la contrapartida de
-`TAPPING_TOGGLE 1`. El color de los LEDs cambia con la capa, así que lo ves,
-pero si te pasa a menudo cambia el 1 por un 2 en `config.h`: entonces hace
-falta doble toque para fijar y un roce suelto no hace nada.
+**No hay tecla para fijar NAV o SYM.** Si echas de menos dejar una capa activa,
+por ejemplo para recorrer un documento largo con las flechas, se puede añadir
+un `TG(L_NAV)` en META sin volver a `TT()`.
 
 **No hay teclado numérico.** La mano derecha de SYM podría ser uno, con los
 operadores ya colocados al lado. Lo dejé fuera porque implica reaprender la capa
@@ -409,7 +469,6 @@ override vive en RAM y se pierde al conmutar de máquina, que es justo cuando la
 detección automática vuelve a ejecutarse. Si la detección resulta poco fiable
 detrás del ATEN, esto habrá que replantearlo.
 
-**`ctrl+alt+l` está asignado al foco de panel derecho de Herdr.** La
-documentación de Herdr lo marca como bloqueo de pantalla en KDE. En GNOME,
-Windows y macOS está libre, así que en tu caso no molesta. Queda anotado en el
-TOML por si algún día usas KDE.
+**`ctrl+alt+l` está asignado al foco de panel derecho de Rex.** La
+documentación de Herdr lo marca como bloqueo de pantalla en KDE. En niri,
+Windows y macOS está libre, así que en tu caso no molesta.
