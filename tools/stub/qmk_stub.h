@@ -77,6 +77,8 @@ void     register_mods(uint8_t m);
 void     unregister_mods(uint8_t m);
 void     add_mods(uint8_t m);
 void     add_oneshot_mods(uint8_t m);
+bool     is_oneshot_enabled(void);
+void     oneshot_enable(void);
 void     del_mods(uint8_t m);
 void     send_keyboard_report(void);
 void     wait_ms(uint16_t ms);

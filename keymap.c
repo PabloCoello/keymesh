@@ -439,6 +439,13 @@ RGB hsv_to_rgb_with_value(HSV hsv) {
 
 void keyboard_post_init_user(void) {
     rgb_matrix_enable();
+    // Los OSM() de Nav dependen de un interruptor de QMK guardado en la EEPROM
+    // de configuración (no en el bloque de usuario). Una EEPROM escrita por un
+    // firmware anterior puede tenerlo apagado, y entonces Shift/Alt/Ctrl 1×
+    // actúan como modificadores normales. U_OAPP/U_OWM no dependen de él.
+    if (!is_oneshot_enabled()) {
+        oneshot_enable();
+    }
 }
 
 // El color de la capa BASE indica el host detectado, para que sepas de un
