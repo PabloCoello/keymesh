@@ -378,20 +378,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case U_OSWIN:  if (record->event.pressed) os_override = OSX_WIN;  return false;
     case U_OSLIN:  if (record->event.pressed) os_override = OSX_LIN;  return false;
 
+    // SEND_STRING escribe como si el host tuviera layout inglés. Con el
+    // español, ':' sale como 'Ñ' y '/' como '-', así que el texto usa solo
+    // letras, espacios y comas, que coinciden en los dos.
     case U_OSDBG:
         if (record->event.pressed) {
             switch (detected_host_os()) {
-                case OS_MACOS:   SEND_STRING("detectado: macOS"); break;
-                case OS_IOS:     SEND_STRING("detectado: iOS"); break;
-                case OS_WINDOWS: SEND_STRING("detectado: Windows"); break;
-                case OS_LINUX:   SEND_STRING("detectado: Linux"); break;
-                default:         SEND_STRING("detectado: sin determinar"); break;
+                case OS_MACOS:   SEND_STRING("detectado macOS"); break;
+                case OS_IOS:     SEND_STRING("detectado iOS"); break;
+                case OS_WINDOWS: SEND_STRING("detectado Windows"); break;
+                case OS_LINUX:   SEND_STRING("detectado Linux"); break;
+                default:         SEND_STRING("detectado sin determinar"); break;
             }
             switch (os_override) {
-                case OSX_MAC: SEND_STRING(" / forzado: macOS"); break;
-                case OSX_WIN: SEND_STRING(" / forzado: Windows"); break;
-                case OSX_LIN: SEND_STRING(" / forzado: Linux"); break;
-                default:      SEND_STRING(" / forzado: no"); break;
+                case OSX_MAC: SEND_STRING(", forzado macOS"); break;
+                case OSX_WIN: SEND_STRING(", forzado Windows"); break;
+                case OSX_LIN: SEND_STRING(", forzado Linux"); break;
+                default:      SEND_STRING(", forzado no"); break;
             }
         }
         return false;
