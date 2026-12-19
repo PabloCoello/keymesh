@@ -46,6 +46,7 @@ enum custom_keycodes {
     U_ZIN, U_ZOUT,     // zoom
     U_SHOT,            // captura de región
     U_BSLS,            // backslash
+    U_EURO,            // €
 
     // Control manual del host detectado
     U_OSAUTO, U_OSMAC, U_OSWIN, U_OSLIN, U_OSDBG,
@@ -161,6 +162,8 @@ static uint16_t os_chord(uint16_t keycode) {
             // pantalla entera, sin selección ni edición.
             return KC_PSCR;
         case U_BSLS:  return mac ? ES_BSLS_MAC       : ES_BSLS_PC;
+        // En el español de macOS, Opción+5 es ∞ y el euro va en Opción+E.
+        case U_EURO:  return mac ? LALT(KC_E)        : ES_EURO;
 
         // --- Rex: ctrl+alt, idéntico en los tres sistemas ---
         case REX_PFX:    return LCTL(KC_B);
@@ -214,7 +217,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // SYM. Izquierda: aperturas en la fila de inicio y cierres debajo.
   // Derecha: en la fila de inicio lo que más se teclea al programar.
   [L_SYM] = LAYOUT_voyager(
-    KC_TRANSPARENT, ES_IEXL,        ES_IQUE,        ES_QUOT,        ES_QUES,        ES_GRV,                                         ES_EURO,        ES_DQUO,        ES_PERC,        ES_DLR,         ES_UNDS,        KC_TRANSPARENT,
+    KC_TRANSPARENT, ES_IEXL,        ES_IQUE,        ES_QUOT,        ES_QUES,        ES_GRV,                                         U_EURO,         ES_DQUO,        ES_PERC,        ES_DLR,         ES_UNDS,        KC_TRANSPARENT,
     KC_TRANSPARENT, ES_PIPE,        ES_AT,          ES_HASH,        ES_TILD,        ES_AMPR,                                        ES_PLUS,        ES_MINS,        ES_SLSH,        ES_ASTR,        ES_MORD,        KC_ENTER,
     KC_TRANSPARENT, ES_LCBR,        ES_LBRC,        ES_LPRN,        ES_LABK,        ES_EQL,                                         ES_SCLN,        ES_COLN,        ES_EQL,         ES_EXLM,        ES_QUES,        KC_TRANSPARENT,
     KC_TRANSPARENT, ES_RCBR,        ES_RBRC,        ES_RPRN,        ES_RABK,        U_BSLS,                                         ES_CIRC,        ES_DIAE,        KC_TRANSPARENT, KC_TRANSPARENT, ES_CCED,        KC_TRANSPARENT,
@@ -325,6 +328,18 @@ static uint8_t u_app_mod = 0;
 
 // QK_MODS guarda los modificadores en 5 bits (bit 4 = mano derecha); los
 // informes HID usan 8 bits, uno por modificador.
+static bool is_left_hand(uint8_t kc) {
+    switch (kc) {
+    case KC_GRV: case KC_1 ... KC_5:
+    case KC_Q: case KC_W: case KC_E: case KC_R: case KC_T:
+    case KC_A: case KC_S: case KC_D: case KC_F: case KC_G:
+    case KC_NUBS: case KC_Z: case KC_X: case KC_C: case KC_V: case KC_B:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static uint8_t mods5_to_mods8(uint8_t m) {
     return (m & 0x10) ? (uint8_t)((m & 0x0F) << 4) : (uint8_t)(m & 0x0F);
 }
@@ -361,6 +376,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         {
             uint8_t mods = mods5_to_mods8(QK_MODS_GET_MODS(keycode));
             uint8_t kc   = QK_MODS_GET_BASIC_KEYCODE(keycode);
+            // Shift del lado contrario a la tecla, como al teclear a dos
+            // manos. Monkeytype, con «opposite shift mode», descarta el
+            // carácter si llega Shift izquierdo con una tecla izquierda (las
+            // comillas de Sym son Shift+2).
+            if (mods == MOD_BIT(KC_LSFT) && is_left_hand(kc)) {
+                mods = MOD_BIT(KC_RSFT);
+            }
             if (record->event.pressed) {
                 add_weak_mods(mods);
                 send_keyboard_report();
