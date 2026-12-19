@@ -91,6 +91,7 @@ REX = {
     "REX_WS": ("Espacios", "Ctrl Alt W"),
     "REX_GOTO": ("Ir a…", "Ctrl Alt G"),
     "REX_DETACH": ("Desacopla", "Ctrl Alt Q"),
+    "REX_COPY": ("Copia", "Ctrl Alt V"),
 }
 
 

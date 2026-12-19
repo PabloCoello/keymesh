@@ -61,6 +61,7 @@ enum custom_keycodes {
     REX_ZOOM, REX_SPLV, REX_SPLH, REX_CLOSE,   // paneles
     REX_NEW, REX_TABP, REX_TABN,               // pestañas
     REX_WS, REX_GOTO, REX_DETACH,              // sesión
+    REX_COPY,                                  // modo copia (vim)
 };
 
 // ---------------------------------------------------------------------------
@@ -192,6 +193,7 @@ static uint16_t os_chord(uint16_t keycode) {
         case REX_WS:     return LCTL(LALT(KC_W));
         case REX_GOTO:   return LCTL(LALT(KC_G));
         case REX_DETACH: return LCTL(LALT(KC_Q));
+        case REX_COPY:   return LCTL(LALT(KC_V));
     }
     return KC_NO;
 }
@@ -242,7 +244,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // META. Mantén los dos pulgares interiores a la vez.
   // Izquierda: multimedia, host, LEDs. Derecha: Rex sobre h/j/k/l reales.
   [L_META] = LAYOUT_voyager(
-    QK_BOOT,        KC_AUDIO_VOL_DOWN,KC_AUDIO_VOL_UP,KC_AUDIO_MUTE,KC_MEDIA_PLAY_PAUSE,KC_MEDIA_NEXT_TRACK,                                       KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
+    QK_BOOT,        KC_AUDIO_VOL_DOWN,KC_AUDIO_VOL_UP,KC_AUDIO_MUTE,KC_MEDIA_PLAY_PAUSE,KC_MEDIA_NEXT_TRACK,                                       REX_COPY,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
     KC_NO,          U_OSAUTO,       U_OSMAC,        U_OSWIN,        U_OSLIN,        U_OSDBG,                                        REX_SPLH,       REX_SPLV,       REX_NEW,        REX_TABP,       REX_TABN,       KC_ENTER,
     KC_NO,          RM_TOGG,        RM_NEXT,        RM_HUEU,        RM_VALU,        TOGGLE_LAYER_COLOR,                             REX_LEFT,       REX_DOWN,       REX_UP,         REX_RIGHT,      REX_ZOOM,       KC_NO,
     KC_NO,          EE_CLR,         RGB_SLD,        RM_HUED,        RM_VALD,        KC_MEDIA_PREV_TRACK,                                       REX_PFX,        REX_CLOSE,      REX_DETACH,     REX_WS,         REX_GOTO,       KC_NO,
