@@ -82,8 +82,9 @@ origen del bug que motivó esta reescritura.
 
 **`os_chord()` y `os_mod()` en `keymap.c` son la única fuente de verdad de las
 diferencias entre sistemas.** Si un atajo difiere entre anfitriones, se añade
-un keycode propio y se resuelve en `os_chord()`; si es un modificador (App,
-WM, el del conmutador de apps), en `os_mod()`. No metas condicionales de
+un keycode propio y se resuelve en `os_chord()`; si es un modificador (el
+principal de Bloq Mayús, App, WM, el del conmutador de apps), en `os_mod()`.
+El principal (`U_MAIN`) es Cmd en macOS, Super en Ubuntu y Ctrl en Windows. No metas condicionales de
 sistema en otros sitios.
 
 **`CHORDS` y `REX` en `tools/labels.py` duplican lo que dice `os_chord()`.**

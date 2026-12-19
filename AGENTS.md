@@ -17,7 +17,7 @@ ordena el trabajo pendiente.
   copia `mXGVj/6aMO7E` queda congelada como respaldo. Keymapp y typ.ing
   muestran esa copia. Consulta la chuleta para ver el layout vigente.
 - Define en `os_chord()` las combinaciones de los atajos semánticos por
-  sistema, y en `os_mod()` los modificadores que cambian de sistema (App, WM). Usa un keycode propio para cada acción nueva y actualiza su etiqueta
+  sistema, y en `os_mod()` los modificadores que cambian de sistema (principal, App, WM). Usa un keycode propio para cada acción nueva y actualiza su etiqueta
   en `CHORDS` o `REX` de [tools/labels.py](tools/labels.py). Revisa la
   correspondencia a mano porque la comprobación automática solo verifica que la
   etiqueta exista.
@@ -34,7 +34,8 @@ ordena el trabajo pendiente.
 ## Invariantes del Voyager
 
 - Mantén desactivado el intercambio de Cmd y Ctrl en los ajustes de macOS.
-  `U_APP` actúa como Cmd en macOS y Ctrl en Ubuntu y Windows. Conserva el
+  `U_MAIN` actúa como Cmd en macOS, Super en Ubuntu y Ctrl en Windows;
+  `U_OAPP` sigue siendo Cmd en macOS y Ctrl en PC. Conserva el
   acceso a Ctrl real, incluido el prefijo Ctrl+B de Rex.
 - Conserva el reinicio al conmutar el KVM, la estabilización de 250 ms y la
   propagación del sistema detectado a la otra mitad. El ajuste manual del

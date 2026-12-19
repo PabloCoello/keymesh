@@ -58,7 +58,7 @@ resultados personales en almacenamiento privado fuera del repositorio.
 | Caso de uso | Qué debe comprobar el experimento |
 | --- | --- |
 | Uso a una mano | Acceder a navegación, edición y atajos frecuentes con una sola mano en las tareas acordadas. Comprobar la entrada y salida de las capas y que ninguna activación accidental persista. |
-| Modificadores arbitrarios | Combinar Ctrl, Alt, Shift y GUI con la tecla que requiera el atajo, incluso al cambiar de capa. Mantener el acceso a Ctrl real y el comportamiento semántico de `U_APP`. Comprobar pulsación, repetición y liberación sin modificadores residuales en los tres sistemas. |
+| Modificadores arbitrarios | Combinar Ctrl, Alt, Shift y GUI con la tecla que requiera el atajo, incluso al cambiar de capa. Mantener el acceso a Ctrl real y el comportamiento por sistema de `U_MAIN`. Comprobar pulsación, repetición y liberación sin modificadores residuales en los tres sistemas. |
 | META | Evaluar el acceso a Rex y a las funciones de sistema, pantallas y LED. La referencia vigente exige mantener NAV y SYM a la vez. Cualquier acceso experimental debe mantener deliberadas las acciones de entrar en el bootloader y borrar la configuración. |
 
 Define la tarea, la métrica y la prueba de regresión antes de cambiar una

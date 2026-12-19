@@ -21,8 +21,11 @@ enum layers {
 enum custom_keycodes {
     RGB_SLD = ZSA_SAFE_RANGE,
 
-    // Modificador "de aplicación": Cmd en macOS, Ctrl en Windows/Linux.
-    U_APP,
+    // Modificador principal de la capa base (tecla de Bloq Mayús): el que más
+    // se sostiene en cada sistema. Cmd en macOS y Ctrl en Windows (atajos de
+    // aplicación); Super en Ubuntu, donde niri vive en Super y Ctrl ya tiene
+    // la tecla de arriba a la derecha.
+    U_MAIN,
 
     // Modificadores one-shot que dependen del host (ver os_mod()).
     U_OAPP,            // App: Cmd en macOS, Ctrl en PC
@@ -88,6 +91,10 @@ static bool host_is_win(void) {
     return host_os() == OS_WINDOWS;
 }
 
+static bool host_is_linux(void) {
+    return host_os() == OS_LINUX;
+}
+
 // WM en macOS: Ctrl+Opt+Cmd, el modificador de los atajos de OmniWM. No es Hyper
 // (⌃⌥⇧⌘) porque Hyper ya incluye Shift y WM+Shift (mover la ventana) llegaría
 // igual que WM (mover el foco). Sostenido sin tecla va por register_mods().
@@ -99,7 +106,11 @@ static uint8_t os_mod(uint16_t keycode) {
     const bool mac = host_is_mac();
 
     switch (keycode) {
-        case U_APP:
+        // En Ubuntu la tecla principal es Super: los atajos de niri salen
+        // directos desde la capa base. Sin host determinado se queda en Ctrl.
+        case U_MAIN:
+            if (host_is_linux()) return MOD_BIT(KC_LGUI);
+            return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
         case U_OAPP:  return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
         // Gestor de ventanas: OmniWM en macOS, niri en Ubuntu, el de Windows.
         case U_OWM:   return mac ? WM_MAC_MODS      : MOD_BIT(KC_LGUI);
@@ -190,13 +201,14 @@ static uint16_t os_chord(uint16_t keycode) {
 // ---------------------------------------------------------------------------
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-  // BASE. La tecla de Bloq Mayús es U_APP (Cmd en mac, Ctrl en PC) y la de
-  // arriba a la derecha es KC_RIGHT_CTRL, Ctrl de verdad en los tres sistemas.
+  // BASE. La tecla de Bloq Mayús es U_MAIN (Cmd en mac, Super en Ubuntu, Ctrl
+  // en Windows) y la de arriba a la derecha es KC_RIGHT_CTRL, Ctrl de verdad
+  // en los tres sistemas.
   // Nav y Sym solo están activas mientras se sostienen.
   [L_BASE] = LAYOUT_voyager(
     KC_ESCAPE,      KC_1,           KC_2,           KC_3,           KC_4,           KC_5,                                           KC_6,           KC_7,           KC_8,           KC_9,           KC_0,           KC_RIGHT_CTRL,
     KC_TAB,         KC_Q,           KC_W,           KC_E,           KC_R,           KC_T,                                           KC_Y,           KC_U,           KC_I,           KC_O,           KC_P,           KC_ENTER,
-    U_APP,          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           ES_NTIL,        ES_ACUT,
+    U_MAIN,          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           ES_NTIL,        ES_ACUT,
     KC_LEFT_SHIFT,  KC_Z,           KC_X,           KC_C,           KC_V,           KC_B,                                           KC_N,           KC_M,           KC_COMMA,       KC_DOT,         ES_MINS,        KC_RIGHT_SHIFT,
                                                     KC_BSPC,        MO(L_NAV),                                      MO(L_SYM),      KC_SPACE
   ),
@@ -206,10 +218,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // con modificadores one-shot; fila inferior para editar.
   // Mano derecha: movimiento dentro del texto, y debajo lo que no se usa con
   // el ratón en la mano (zoom, captura, ventana, vista general).
+  // La columna exterior izquierda es transparente en Bloq Mayús y Shift: el
+  // modificador principal y Shift hacen lo mismo que en BASE, se pulsen antes
+  // o después que Nav (Super+Nav+flechas en niri no depende del orden).
   [L_NAV] = LAYOUT_voyager(
     KC_ESCAPE,      KC_F1,          KC_F2,          KC_F3,          KC_F4,          KC_F5,                                          KC_F6,          KC_F7,          KC_F8,          KC_F9,          KC_F10,         KC_F11,
     KC_TAB,         U_APPSW,        LCTL(LSFT(KC_TAB)),LCTL(KC_TAB),U_DESKL,        U_DESKR,                                        U_LNST,         KC_PAGE_UP,     KC_UP,          KC_PGDN,        U_LNEND,        KC_ENTER,
-    KC_RIGHT_ALT,   U_OAPP,         OSM(MOD_LALT),  OSM(MOD_LCTL),  OSM(MOD_LSFT),  U_OWM,                                          U_WLFT,         KC_LEFT,        KC_DOWN,        KC_RIGHT,       U_WRGT,         KC_DELETE,
+    KC_TRANSPARENT, U_OAPP,         OSM(MOD_LALT),  OSM(MOD_LCTL),  OSM(MOD_LSFT),  U_OWM,                                          U_WLFT,         KC_LEFT,        KC_DOWN,        KC_RIGHT,       U_WRGT,         KC_DELETE,
     KC_TRANSPARENT, U_UNDO,         U_CUT,          U_COPY,         U_PASTE,        U_REDO,                                         U_ZOUT,         U_ZIN,          U_SHOT,         U_WINN,         U_MSN,          KC_TRANSPARENT,
                                                     U_DWBK,         KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_SPACE
   ),
@@ -321,7 +336,7 @@ static void osm_task(void) {
 // ---------------------------------------------------------------------------
 // process_record_user
 // ---------------------------------------------------------------------------
-static uint8_t u_app_mod = 0;
+static uint8_t u_main_mod = 0;
 
 // Pausa entre el modificador y la tecla en los símbolos con modificador.
 #define MOD_KEY_DELAY 10
@@ -403,15 +418,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
 
-    // Modificador de aplicación. Se recuerda qué modificador se registró en la
+    // Modificador principal. Se recuerda qué modificador se registró en la
     // pulsación para liberar el mismo al soltar, aunque el host cambie.
-    case U_APP:
+    case U_MAIN:
         if (record->event.pressed) {
-            u_app_mod = os_mod(U_APP);
-            register_mods(u_app_mod);
+            u_main_mod = os_mod(U_MAIN);
+            register_mods(u_main_mod);
         } else {
-            unregister_mods(u_app_mod);
-            u_app_mod = 0;
+            unregister_mods(u_main_mod);
+            u_main_mod = 0;
         }
         return false;
 

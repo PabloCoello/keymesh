@@ -4,10 +4,11 @@ Reescritura del layout `mXGVj/6aMO7E` para que el mismo firmware se comporte
 bien en los tres sistemas que conmutas con el ATEN, con capa dedicada para
 Rex, el multiplexor de terminal.
 
-El layout actual es la versión 2 (diciembre de 2026): Nav concentra en la mano
-izquierda lo que antes pedía soltar el ratón, sus modificadores son de un
-toque, y el gestor de ventanas pasa a ser OmniWM en macOS y niri en Ubuntu. La
-sección 5 resume qué cambió en cada versión.
+El layout actual es la versión 3 (diciembre de 2026). La versión 2 concentró
+en la mano izquierda de Nav lo que antes pedía soltar el ratón, hizo sus
+modificadores de un toque y adoptó OmniWM en macOS y niri en Ubuntu. La
+versión 3 pone Super en la capa base de Ubuntu. La sección 5 resume qué cambió
+en cada versión.
 
 ---
 
@@ -55,10 +56,13 @@ El firmware detecta el sistema anfitrión (`OS_DETECTION_ENABLE`, disponible en
 la rama `firmware24` del fork de ZSA) y resuelve cada atajo en tiempo de
 ejecución. Hay tres piezas:
 
-**Un modificador de aplicación.** La tecla de Bloq Mayús es ahora `U_APP`:
-manda Cmd en macOS y Ctrl en Windows y Linux. Es la tecla de copiar, pegar,
-guardar, buscar. Su significado es el mismo en los tres sistemas aunque el
-código que envía cambie.
+**Un modificador principal.** La tecla de Bloq Mayús es `U_MAIN`: manda el
+modificador que más se sostiene en cada sistema. En macOS es Cmd y en Windows
+es Ctrl, la tecla de copiar, pegar, guardar y buscar. En Ubuntu es Super,
+porque niri pone todos sus atajos en Super y así salen directos desde la capa
+base (Super+Espacio, Super+Q, Super+1…9). En Ubuntu los atajos de aplicación
+van con el Ctrl de arriba a la derecha, con `App 1×` de Nav o con las teclas
+de edición de Nav (copiar, pegar, cortar, deshacer).
 
 **Un Ctrl de verdad.** La tecla de arriba a la derecha es `KC_RIGHT_CTRL`, Ctrl
 real en los tres sistemas. Es la que usan el prefijo de Rex, Ctrl+A y Ctrl+C
@@ -72,11 +76,16 @@ App, Alt, Ctrl, Shift y WM como modificadores one-shot. Un toque aplica el
 modificador a la siguiente tecla, y varios toques seguidos se suman: Ctrl,
 Shift y luego P manda Ctrl+Shift+P. Sostenido, cada uno funciona como un
 modificador normal, también para hacer clic con el ratón. App manda Cmd en
-macOS y Ctrl en PC, igual que la tecla de Bloq Mayús. WM es el modificador del
+macOS y Ctrl en PC, también en Ubuntu, donde la tecla de Bloq Mayús es Super.
+WM es el modificador del
 gestor de ventanas: Ctrl+Opt+Cmd en macOS, Super en Ubuntu y Win en Windows.
 No es Hyper (⌃⌥⇧⌘) porque Hyper ya incluye Shift, y WM+Shift tiene que llegar
 distinto de WM. Con WM y las flechas se mueve el foco entre ventanas; con WM, Shift y
 las flechas se mueve la ventana, también a la otra pantalla.
+
+La columna exterior izquierda de Nav es transparente: Bloq Mayús y Shift hacen
+lo mismo que en la capa base, se pulsen antes o después que Nav. En Ubuntu,
+Super+flechas es Bloq Mayús, Nav y la flecha, en cualquier orden.
 
 El reparto de modificadores es el mismo en los tres sistemas:
 
@@ -132,7 +141,7 @@ podido determinarlo. Las dos teclas modificadoras salen con un tono desplazado.
 ```
        Esc           1           2           3           4           5   ║            6           7           8           9           0   Ctrl-real
        Tab           Q           W           E           R           T   ║            Y           U           I           O           P       Enter
-      App★           A           S           D           F           G   ║            H           J           K           L           ñ           ´
+      Mod★           A           S           D           F           G   ║            H           J           K           L           ñ           ´
      Shift           Z           X           C           V           B   ║            N           M           ,           .           -       Shift
                                                       Retr        →NAV   ║         →SYM     Espacio
 ```
@@ -144,7 +153,7 @@ Nav y Sym solo están activas mientras se sostiene su pulgar.
 ```
        Esc          F1          F2          F3          F4          F5   ║           F6          F7          F8          F9         F10         F11
        Tab        App↹       Pest←       Pest→       Escr←       Escr→   ║       Inicio        PgUp           ↑        PgDn         Fin       Enter
-     AltGr     App 1×★      Alt 1×     Ctrl 1×    Shift 1×      WM 1×★   ║         ⇤pal           ←           ↓           →        pal⇥        Supr
+         ·     App 1×★      Alt 1×     Ctrl 1×    Shift 1×      WM 1×★   ║         ⇤pal           ←           ↓           →        pal⇥        Supr
          ·        Undo      Cortar      Copiar       Pegar        Redo   ║        Zoom−       Zoom+     Captura    Ventana→       Vista           ·
                                                  Borra-pal           ·   ║            ·     Espacio
 ```
@@ -153,7 +162,8 @@ Mano izquierda: arriba, moverse entre aplicaciones, pestañas y escritorios; en
 la fila de inicio, los modificadores de un toque; abajo, edición. Es lo que se
 usa con el ratón en la mano derecha, así que no hace falta soltarlo. Mano
 derecha: movimiento dentro del texto, y en la fila inferior lo que no se usa
-con el ratón en la mano.
+con el ratón en la mano. AltGr no está en Nav: los símbolos que lo necesitan
+tienen tecla propia en Sym.
 
 ### SYM
 
@@ -231,6 +241,13 @@ tecla.
 
 No cambian las letras, los dígitos, la mano izquierda de SYM, las flechas y la
 edición de NAV, ni los chords de la mano derecha de META.
+
+### Versión 3: Super en la capa base de Ubuntu
+
+| Antes | Ahora | Motivo |
+|---|---|---|
+| Bloq Mayús = `U_APP` (Cmd en mac, Ctrl en PC) | `U_MAIN` (Cmd en mac, Super en Ubuntu, Ctrl en Windows) | en niri, Super solo estaba en Nav como one-shot y los atajos con letras, dígitos o Espacio pedían dos pasos |
+| AltGr en la posición de Bloq Mayús de NAV | transparente | Super+Nav+flechas fallaba si Nav se pulsaba antes que Bloq Mayús; los símbolos de AltGr ya están en SYM |
 
 ---
 
@@ -488,9 +505,11 @@ keycode condicional igual que el backslash.
 
 **Acentos.** `´` + `a` debe dar `á`. `¨` (capa SYM) + `u` debe dar `ü`.
 
-**Modificadores.** Con `U_APP`: copiar, pegar y guardar en cualquier aplicación.
+**Modificadores.** Con `U_MAIN` en macOS y Windows: copiar, pegar y guardar en
+cualquier aplicación. En Ubuntu, `U_MAIN`+Espacio abre el lanzador de niri y
+`U_MAIN`+Nav+flechas mueve el foco, pulses antes Nav o `U_MAIN`.
 Con `Ctrl-real` en un terminal: Ctrl+A al inicio de línea, Ctrl+C interrumpe.
-Si en macOS `U_APP`+C no copia pero `Ctrl-real`+C sí, es que no quitaste el
+Si en macOS `U_MAIN`+C no copia pero `Ctrl-real`+C sí, es que no quitaste el
 swap del sistema.
 
 **Detección.** Conmuta el ATEN a cada máquina y pulsa `OS:info` en un campo de

@@ -85,7 +85,7 @@ def is_blank(k):
 
 
 def color_base(k):
-    if k in ("U_APP", "KC_RIGHT_CTRL"):
+    if k in ("U_MAIN", "KC_RIGHT_CTRL"):
         return MODSHIFT
     return LETTER
 
