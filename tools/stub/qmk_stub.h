@@ -89,6 +89,7 @@ void     del_weak_mods(uint8_t m);
 void     register_code16(uint16_t kc);
 void     unregister_code16(uint16_t kc);
 void     tap_code(uint8_t kc);
+void     tap_code16(uint16_t kc);
 uint16_t timer_read(void);
 uint16_t timer_elapsed(uint16_t t);
 void     rgblight_mode(uint8_t m);

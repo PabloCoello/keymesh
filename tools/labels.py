@@ -33,7 +33,7 @@ LABELS = {
     "ES_PERC": "%", "ES_DLR": "$", "ES_UNDS": "_", "ES_PLUS": "+",
     "ES_SLSH": "/", "ES_ASTR": "*", "ES_MORD": "º", "ES_CIRC": "^",
     "ES_DIAE": "¨", "ES_EXLM": "!", "ES_SCLN": ";", "ES_COLN": ":", "ES_CCED": "ç",
-    "U_MAIN": "Mod", "U_CORNER": "Mod2", "U_BSLS": "\\", "U_EURO": "€", "U_UNDO": "Undo", "U_REDO": "Redo",
+    "U_MAIN": "Mod", "U_CORNER": "Mod2", "U_BSLS": "\\", "U_EURO": "€", "U_TILD": "~", "U_UNDO": "Undo", "U_REDO": "Redo",
     "U_CUT": "Cortar", "U_COPY": "Copiar", "U_PASTE": "Pegar",
     "U_WLFT": "⇤ pal", "U_WRGT": "pal ⇥", "U_LNST": "Inicio",
     "U_LNEND": "Fin", "U_DWBK": "Borra pal", "U_APPSW": "App ↹",
@@ -73,6 +73,7 @@ CHORDS = {
     "U_SHOT":   ("Cmd ⇧ 4", "Win ⇧ S", "ImprPant"),
     "U_BSLS":   ("AltGr 6", "AltGr º", "AltGr º"),
     "U_EURO":   ("Opt E", "AltGr 5", "AltGr 5"),
+    "U_TILD":   ("Opt Ñ, espacio", "AltGr 4", "AltGr 4"),
     "U_APPSW":  ("Cmd Tab sostenido", "Alt Tab sostenido", "Alt Tab sostenido"),
 }
 

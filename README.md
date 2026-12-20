@@ -138,7 +138,7 @@ las pocas teclas que hay que encontrar sin mirar:
 | Capa | Fondo | Acento | Teclas con acento |
 |---|---|---|---|
 | Nav | naranja | azul | WM, Ctrl, cambio de app y captura |
-| Sym | gris | verde | `¿`, `/` y el `?` de la mano derecha |
+| Sym | gris | verde | `¿`, `/`, `~` y el `?` de la mano derecha |
 | Meta | frambuesa | dorado | flashear, cerrar panel e ir a |
 
 Los LEDs de este Voyager reciben el rojo y el verde cambiados. `set_layer_color()`

@@ -73,7 +73,7 @@ NAV_HL    = ("U_OWM", "OSM(MOD_LCTL)", "U_APPSW", "U_SHOT")
 
 SYM_BG    = (0, 0, 140)       # gris
 SYM_ACC   = (75, 220, 195)    # verde
-SYM_HL    = ("ES_IQUE", "ES_SLSH", "ES_QUES@R")   # ? de la mano derecha
+SYM_HL    = ("ES_IQUE", "ES_SLSH", "ES_QUES@R", "U_TILD")   # ? de la mano derecha
 
 META_BG   = (242, 230, 190)   # frambuesa
 META_ACC  = (30, 230, 230)    # dorado
