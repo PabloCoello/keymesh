@@ -33,7 +33,7 @@ LABELS = {
     "ES_PERC": "%", "ES_DLR": "$", "ES_UNDS": "_", "ES_PLUS": "+",
     "ES_SLSH": "/", "ES_ASTR": "*", "ES_MORD": "º", "ES_CIRC": "^",
     "ES_DIAE": "¨", "ES_EXLM": "!", "ES_SCLN": ";", "ES_COLN": ":", "ES_CCED": "ç",
-    "U_APP": "App", "U_BSLS": "\\", "U_EURO": "€", "U_UNDO": "Undo", "U_REDO": "Redo",
+    "U_MAIN": "Mod", "U_BSLS": "\\", "U_EURO": "€", "U_UNDO": "Undo", "U_REDO": "Redo",
     "U_CUT": "Cortar", "U_COPY": "Copiar", "U_PASTE": "Pegar",
     "U_WLFT": "⇤ pal", "U_WRGT": "pal ⇥", "U_LNST": "Inicio",
     "U_LNEND": "Fin", "U_DWBK": "Borra pal", "U_APPSW": "App ↹",
@@ -50,7 +50,7 @@ LABELS = {
 }
 
 CHORDS = {
-    "U_APP":    ("Cmd", "Ctrl", "Ctrl"),
+    "U_MAIN":   ("Cmd", "Ctrl", "Super"),
     "U_OAPP":   ("Cmd 1×", "Ctrl 1×", "Ctrl 1×"),
     "U_OWM":    ("Ctrl Opt Cmd 1×", "Win 1×", "Super 1×"),
     "U_UNDO":   ("Cmd Z", "Ctrl Z", "Ctrl Z"),
