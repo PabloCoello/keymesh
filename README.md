@@ -57,19 +57,20 @@ la rama `firmware24` del fork de ZSA) y resuelve cada atajo en tiempo de
 ejecución. Hay tres piezas:
 
 **Un modificador principal.** La tecla de Bloq Mayús es `U_MAIN`: manda el
-modificador que más se sostiene en cada sistema. En macOS es Cmd y en Windows
-es Ctrl, la tecla de copiar, pegar, guardar y buscar. En Ubuntu es Super,
-porque niri pone todos sus atajos en Super y así salen directos desde la capa
-base (Super+Espacio, Super+Q, Super+1…9). En Ubuntu los atajos de aplicación
-van con el Ctrl de arriba a la derecha, con `App 1×` de Nav o con las teclas
-de edición de Nav (copiar, pegar, cortar, deshacer).
+modificador que más se sostiene en cada sistema. En macOS y Ubuntu es el del
+gestor de ventanas: Ctrl+Opt+Cmd (OmniWM) en macOS y Super (niri) en Ubuntu,
+así sus atajos salen directos desde la capa base (WM+Espacio, WM+1…9,
+WM+Nav+flechas). En Windows es Ctrl, la tecla de copiar, pegar, guardar y
+buscar.
 
-**Un Ctrl de verdad.** La tecla de arriba a la derecha es `KC_RIGHT_CTRL`, Ctrl
-real en los tres sistemas. Es la que usan el prefijo de Rex, Ctrl+A y Ctrl+C
-en terminal y los atajos de shell y editor. Está en la mano
-derecha a propósito: casi todos los atajos de terminal (Ctrl+A, B, C, D, E, R,
-W, Z) son letras de la mano izquierda, así que el pulgar y el meñique no
-compiten.
+**La tecla de arriba a la derecha** es `U_CORNER`: Cmd en macOS, para los
+atajos de aplicación, y Ctrl real en Ubuntu y Windows, donde la usan el
+prefijo de Rex, Ctrl+A y Ctrl+C en terminal y los atajos de shell y editor.
+Está en la mano derecha a propósito: casi todos esos atajos (Ctrl+A, B, C,
+D, E, R, W, Z o Cmd+C, V, X, Z, W) son letras de la mano izquierda. En macOS,
+Ctrl queda en `Ctrl 1×` de Nav, y el prefijo de Rex tiene tecla propia en
+Meta. Los atajos de aplicación también salen con `App 1×` de Nav o con las
+teclas de edición de Nav (copiar, pegar, cortar, deshacer).
 
 **Modificadores de un toque en Nav.** La fila de inicio izquierda de Nav tiene
 App, Alt, Ctrl, Shift y WM como modificadores one-shot. Un toque aplica el
@@ -84,8 +85,9 @@ distinto de WM. Con WM y las flechas se mueve el foco entre ventanas; con WM, Sh
 las flechas se mueve la ventana, también a la otra pantalla.
 
 La columna exterior izquierda de Nav es transparente: Bloq Mayús y Shift hacen
-lo mismo que en la capa base, se pulsen antes o después que Nav. En Ubuntu,
-Super+flechas es Bloq Mayús, Nav y la flecha, en cualquier orden.
+lo mismo que en la capa base, se pulsen antes o después que Nav. WM+flechas
+(Super en Ubuntu, Ctrl+Opt+Cmd en macOS) es Bloq Mayús, Nav y la flecha, en
+cualquier orden.
 
 El reparto de modificadores es el mismo en los tres sistemas:
 
@@ -248,6 +250,13 @@ edición de NAV, ni los chords de la mano derecha de META.
 |---|---|---|
 | Bloq Mayús = `U_APP` (Cmd en mac, Ctrl en PC) | `U_MAIN` (Cmd en mac, Super en Ubuntu, Ctrl en Windows) | en niri, Super solo estaba en Nav como one-shot y los atajos con letras, dígitos o Espacio pedían dos pasos |
 | AltGr en la posición de Bloq Mayús de NAV | transparente | Super+Nav+flechas fallaba si Nav se pulsaba antes que Bloq Mayús; los símbolos de AltGr ya están en SYM |
+
+### Versión 4: WM en la capa base de macOS
+
+| Antes | Ahora | Motivo |
+|---|---|---|
+| Bloq Mayús en macOS = Cmd | Ctrl+Opt+Cmd (WM de OmniWM) | lo mismo que Super en Ubuntu: los atajos de OmniWM salen directos desde la capa base, sin el one-shot de Nav |
+| Arriba dcha. = `KC_RIGHT_CTRL` | `U_CORNER` (Cmd en macOS, Ctrl en PC) | en macOS Cmd tenía que seguir en la capa base; Ctrl pasa a `Ctrl 1×` de Nav |
 
 ---
 
@@ -505,12 +514,12 @@ keycode condicional igual que el backslash.
 
 **Acentos.** `´` + `a` debe dar `á`. `¨` (capa SYM) + `u` debe dar `ü`.
 
-**Modificadores.** Con `U_MAIN` en macOS y Windows: copiar, pegar y guardar en
-cualquier aplicación. En Ubuntu, `U_MAIN`+Espacio abre el lanzador de niri y
-`U_MAIN`+Nav+flechas mueve el foco, pulses antes Nav o `U_MAIN`.
-Con `Ctrl-real` en un terminal: Ctrl+A al inicio de línea, Ctrl+C interrumpe.
-Si en macOS `U_MAIN`+C no copia pero `Ctrl-real`+C sí, es que no quitaste el
-swap del sistema.
+**Modificadores.** Con `U_MAIN` en Windows y con `U_CORNER` en macOS: copiar,
+pegar y guardar en cualquier aplicación. En Ubuntu, `U_MAIN`+Espacio abre el
+lanzador de niri; en macOS, la paleta de OmniWM. `U_MAIN`+Nav+flechas mueve el
+foco, pulses antes Nav o `U_MAIN`. Con `U_CORNER` en un terminal de Ubuntu o
+Windows (o `Ctrl 1×` en macOS): Ctrl+A al inicio de línea, Ctrl+C interrumpe.
+Si en macOS `U_CORNER`+C no copia, es que no quitaste el swap del sistema.
 
 **Detección.** Conmuta el ATEN a cada máquina y pulsa `OS:info` en un campo de
 texto. Debe escribir el sistema correcto. Si sale "sin determinar" o el que no

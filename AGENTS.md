@@ -34,9 +34,10 @@ ordena el trabajo pendiente.
 ## Invariantes del Voyager
 
 - Mantén desactivado el intercambio de Cmd y Ctrl en los ajustes de macOS.
-  `U_MAIN` actúa como Cmd en macOS, Super en Ubuntu y Ctrl en Windows;
-  `U_OAPP` sigue siendo Cmd en macOS y Ctrl en PC. Conserva el
-  acceso a Ctrl real, incluido el prefijo Ctrl+B de Rex.
+  `U_MAIN` actúa como WM (Ctrl+Opt+Cmd) en macOS, Super en Ubuntu y Ctrl en
+  Windows; `U_CORNER` es Cmd en macOS y Ctrl en PC; `U_OAPP` sigue siendo Cmd
+  en macOS y Ctrl en PC. Conserva el acceso a Ctrl real (en macOS, `Ctrl 1×`
+  de Nav), incluido el prefijo Ctrl+B de Rex.
 - Conserva el reinicio al conmutar el KVM, la estabilización de 250 ms y la
   propagación del sistema detectado a la otra mitad. El ajuste manual del
   sistema vive en RAM y el reinicio devuelve el teclado a modo automático.

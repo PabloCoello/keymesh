@@ -22,10 +22,12 @@ enum custom_keycodes {
     RGB_SLD = ZSA_SAFE_RANGE,
 
     // Modificador principal de la capa base (tecla de Bloq Mayús): el que más
-    // se sostiene en cada sistema. Cmd en macOS y Ctrl en Windows (atajos de
-    // aplicación); Super en Ubuntu, donde niri vive en Super y Ctrl ya tiene
-    // la tecla de arriba a la derecha.
+    // se sostiene en cada sistema. El del gestor de ventanas en macOS
+    // (Ctrl+Opt+Cmd, OmniWM) y en Ubuntu (Super, niri); Ctrl en Windows.
     U_MAIN,
+    // Tecla de arriba a la derecha: Cmd en macOS, donde U_MAIN ya no lo es, y
+    // Ctrl real en Ubuntu y Windows.
+    U_CORNER,
 
     // Modificadores one-shot que dependen del host (ver os_mod()).
     U_OAPP,            // App: Cmd en macOS, Ctrl en PC
@@ -107,11 +109,13 @@ static uint8_t os_mod(uint16_t keycode) {
     const bool mac = host_is_mac();
 
     switch (keycode) {
-        // En Ubuntu la tecla principal es Super: los atajos de niri salen
-        // directos desde la capa base. Sin host determinado se queda en Ctrl.
+        // En macOS y Ubuntu la tecla principal es la del gestor de ventanas:
+        // los atajos de OmniWM y niri salen directos desde la capa base. Sin
+        // host determinado se queda en Ctrl.
         case U_MAIN:
             if (host_is_linux()) return MOD_BIT(KC_LGUI);
-            return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
+            return mac ? WM_MAC_MODS : MOD_BIT(KC_LCTL);
+        case U_CORNER: return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_RCTL);
         case U_OAPP:  return mac ? MOD_BIT(KC_LGUI) : MOD_BIT(KC_LCTL);
         // Gestor de ventanas: OmniWM en macOS, niri en Ubuntu, el de Windows.
         case U_OWM:   return mac ? WM_MAC_MODS      : MOD_BIT(KC_LGUI);
@@ -203,12 +207,12 @@ static uint16_t os_chord(uint16_t keycode) {
 // ---------------------------------------------------------------------------
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-  // BASE. La tecla de Bloq Mayús es U_MAIN (Cmd en mac, Super en Ubuntu, Ctrl
-  // en Windows) y la de arriba a la derecha es KC_RIGHT_CTRL, Ctrl de verdad
-  // en los tres sistemas.
+  // BASE. La tecla de Bloq Mayús es U_MAIN (WM en mac, Super en Ubuntu, Ctrl
+  // en Windows) y la de arriba a la derecha es U_CORNER (Cmd en mac, Ctrl de
+  // verdad en Ubuntu y Windows).
   // Nav y Sym solo están activas mientras se sostienen.
   [L_BASE] = LAYOUT_voyager(
-    KC_ESCAPE,      KC_1,           KC_2,           KC_3,           KC_4,           KC_5,                                           KC_6,           KC_7,           KC_8,           KC_9,           KC_0,           KC_RIGHT_CTRL,
+    KC_ESCAPE,      KC_1,           KC_2,           KC_3,           KC_4,           KC_5,                                           KC_6,           KC_7,           KC_8,           KC_9,           KC_0,           U_CORNER,
     KC_TAB,         KC_Q,           KC_W,           KC_E,           KC_R,           KC_T,                                           KC_Y,           KC_U,           KC_I,           KC_O,           KC_P,           KC_ENTER,
     U_MAIN,          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           ES_NTIL,        ES_ACUT,
     KC_LEFT_SHIFT,  KC_Z,           KC_X,           KC_C,           KC_V,           KC_B,                                           KC_N,           KC_M,           KC_COMMA,       KC_DOT,         ES_MINS,        KC_RIGHT_SHIFT,
@@ -339,6 +343,7 @@ static void osm_task(void) {
 // process_record_user
 // ---------------------------------------------------------------------------
 static uint8_t u_main_mod = 0;
+static uint8_t u_corner_mod = 0;
 
 // Pausa entre el modificador y la tecla en los símbolos con modificador.
 #define MOD_KEY_DELAY 10
@@ -429,6 +434,16 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         } else {
             unregister_mods(u_main_mod);
             u_main_mod = 0;
+        }
+        return false;
+
+    case U_CORNER:
+        if (record->event.pressed) {
+            u_corner_mod = os_mod(U_CORNER);
+            register_mods(u_corner_mod);
+        } else {
+            unregister_mods(u_corner_mod);
+            u_corner_mod = 0;
         }
         return false;
 

@@ -84,7 +84,8 @@ origen del bug que motivó esta reescritura.
 diferencias entre sistemas.** Si un atajo difiere entre anfitriones, se añade
 un keycode propio y se resuelve en `os_chord()`; si es un modificador (el
 principal de Bloq Mayús, App, WM, el del conmutador de apps), en `os_mod()`.
-El principal (`U_MAIN`) es Cmd en macOS, Super en Ubuntu y Ctrl en Windows. No metas condicionales de
+El principal (`U_MAIN`) es WM (Ctrl+Opt+Cmd) en macOS, Super en Ubuntu y Ctrl en
+Windows; la tecla de arriba a la derecha (`U_CORNER`) es Cmd en macOS y Ctrl en PC. No metas condicionales de
 sistema en otros sitios.
 
 **`CHORDS` y `REX` en `tools/labels.py` duplican lo que dice `os_chord()`.**
