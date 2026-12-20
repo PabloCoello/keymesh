@@ -52,6 +52,7 @@ enum custom_keycodes {
     U_SHOT,            // captura de región
     U_BSLS,            // backslash
     U_EURO,            // €
+    U_TILD,            // ~
 
     // Control manual del host detectado
     U_OSAUTO, U_OSMAC, U_OSWIN, U_OSLIN, U_OSDBG,
@@ -180,6 +181,9 @@ static uint16_t os_chord(uint16_t keycode) {
         case U_BSLS:  return mac ? ES_BSLS_MAC       : ES_BSLS_PC;
         // En el español de macOS, Opción+5 es ∞ y el euro va en Opción+E.
         case U_EURO:  return mac ? LALT(KC_E)        : ES_EURO;
+        // En PC AltGr+4 da ~. En macOS Opción+4 es ¢; ~ es Opción+ñ, y es
+        // muerta, así que en mac lo resuelve process_record_user con un espacio.
+        case U_TILD:  return ES_TILD;
 
         // --- Rex: ctrl+alt, idéntico en los tres sistemas ---
         case REX_PFX:    return LCTL(KC_B);
@@ -239,7 +243,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // Derecha: en la fila de inicio lo que más se teclea al programar.
   [L_SYM] = LAYOUT_voyager(
     KC_TRANSPARENT, ES_IEXL,        ES_IQUE,        ES_QUOT,        ES_QUES,        ES_GRV,                                         U_EURO,         ES_DQUO,        ES_PERC,        ES_DLR,         ES_UNDS,        KC_TRANSPARENT,
-    KC_TRANSPARENT, ES_PIPE,        ES_AT,          ES_HASH,        ES_TILD,        ES_AMPR,                                        ES_PLUS,        ES_MINS,        ES_SLSH,        ES_ASTR,        ES_MORD,        KC_ENTER,
+    KC_TRANSPARENT, ES_PIPE,        ES_AT,          ES_HASH,        U_TILD,         ES_AMPR,                                        ES_PLUS,        ES_MINS,        ES_SLSH,        ES_ASTR,        ES_MORD,        KC_ENTER,
     KC_TRANSPARENT, ES_LCBR,        ES_LBRC,        ES_LPRN,        ES_LABK,        ES_EQL,                                         ES_SCLN,        ES_COLN,        ES_EQL,         ES_EXLM,        ES_QUES,        KC_TRANSPARENT,
     KC_TRANSPARENT, ES_RCBR,        ES_RBRC,        ES_RPRN,        ES_RABK,        U_BSLS,                                         ES_CIRC,        ES_DIAE,        KC_TRANSPARENT, KC_TRANSPARENT, ES_CCED,        KC_TRANSPARENT,
                                                     KC_BSPC,        KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_SPACE
@@ -485,6 +489,16 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
 
+    case U_TILD:
+        if (host_is_mac()) {
+            if (record->event.pressed) {
+                tap_code16(LALT(ES_NTIL));
+                tap_code(KC_SPACE);
+            }
+            return false;
+        }
+        break;
+
     default: {
         // Todos los keycodes semánticos pasan por aquí. Se usa
         // register/unregister en lugar de tap para que mantener la tecla
@@ -533,15 +547,17 @@ void keyboard_post_init_user(void) {
 
 // El color de la capa BASE indica el host detectado, para que sepas de un
 // vistazo qué semántica de modificadores está activa tras conmutar el KVM.
-//   macOS   -> cian      Windows -> azul
-//   Linux   -> naranja   sin determinar -> rojo tenue
+//   macOS   -> violeta   Windows -> azul violáceo
+//   Linux   -> lima      sin determinar -> verde
+// Son los colores que se veían antes de corregir los canales (ver
+// set_layer_color): se conservan para que la capa base no cambie.
 static uint8_t base_hue(void) {
     switch (host_os()) {
         case OS_MACOS:
-        case OS_IOS:     return 128;
-        case OS_WINDOWS: return 160;
-        case OS_LINUX:   return 20;
-        default:         return 0;
+        case OS_IOS:     return 213;
+        case OS_WINDOWS: return 181;
+        case OS_LINUX:   return 65;
+        default:         return 85;
     }
 }
 
@@ -570,8 +586,11 @@ void set_layer_color(int layer) {
         if (!hsv.h && !hsv.s && !hsv.v) {
             rgb_matrix_set_color(i, 0, 0, 0);
         } else {
+            // Los LEDs de este Voyager reciben el rojo y el verde cambiados:
+            // un rojo se ve verde. Se cruzan aquí para que el HSV de ledmap.h
+            // sea el color que se ve.
             RGB rgb = hsv_to_rgb_with_value(hsv);
-            rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
+            rgb_matrix_set_color(i, rgb.g, rgb.r, rgb.b);
         }
     }
 }

@@ -60,70 +60,56 @@ for name, body in blocks:
 
 OFF = (0, 0, 0)
 
-# Paletas por capa. h, s, v en el rango 0-255 de QMK.
+# Paletas por capa. h, s, v en el rango 0-255 de QMK. Cada capa tiene un
+# fondo y un acento; el acento marca las pocas teclas que hay que encontrar
+# sin mirar. Los LEDs lavan los tonos pastel, así que los de la paleta de
+# dotmesh se usan con su tono y más saturación.
 LETTER   = (0, 190, 150)    # h se suma a base_hue() en la capa BASE
-MODSHIFT = (96, 255, 230)   # teclas cuyo significado depende del host
+MODSHIFT = (160, 255, 230)  # teclas cuyo significado depende del host (-96)
 
-NAV_MOVE  = (140, 255, 200)   # flechas y saltos de texto
-NAV_EDIT  = (85, 255, 190)    # deshacer, copiar, pegar
-NAV_FN    = (0, 0, 120)       # teclas de función
-NAV_WIN   = (20, 255, 220)    # ventanas, escritorios, aplicaciones
-NAV_MOD   = (190, 200, 170)   # cluster de modificadores
+NAV_BG    = (15, 235, 210)    # naranja de dotmesh (#FFAA7A)
+NAV_ACC   = (152, 200, 220)   # azul de dotmesh (#8FB4E3)
+NAV_HL    = ("U_OWM", "OSM(MOD_LCTL)", "U_APPSW", "U_SHOT")
 
-SYM_LEFT  = (35, 255, 195)    # delimitadores y símbolos de programación
-SYM_RIGHT = (10, 220, 195)    # operadores y puntuación
-SYM_MEDIA = (215, 220, 185)   # volumen y reproducción
+SYM_BG    = (0, 0, 140)       # gris
+SYM_ACC   = (75, 220, 195)    # verde
+SYM_HL    = ("ES_IQUE", "ES_SLSH", "ES_QUES@R", "U_TILD")   # ? de la mano derecha
 
-META_SYS  = (0, 255, 200)     # arranque, EEPROM
-META_OS   = (128, 255, 210)   # selección de host
-META_RGB  = (43, 255, 175)    # LEDs
-META_REX  = (170, 255, 215)   # Rex
-
+META_BG   = (242, 230, 190)   # frambuesa
+META_ACC  = (30, 230, 230)    # dorado
+META_HL   = ("REX_CLOSE", "QK_BOOT", "REX_GOTO")
 
 def is_blank(k):
     return k in ("KC_TRANSPARENT", "KC_NO", "KC_TRNS")
-
 
 def color_base(k):
     if k in ("U_MAIN", "U_CORNER"):
         return MODSHIFT
     return LETTER
 
+def hand(idx):
+    """'L' o 'R' según la mano; los cuatro pulgares van al final."""
+    if idx >= 48:
+        return "L" if idx < 50 else "R"
+    return "L" if idx % 12 < 6 else "R"
 
-def color_nav(k):
-    if k.startswith("KC_F") and k[4:].isdigit():
-        return NAV_FN
-    if k in ("KC_RIGHT_ALT", "U_OAPP", "U_OWM") or k.startswith("OSM("):
-        return NAV_MOD
-    if k in ("U_APPSW", "U_WINN", "U_DESKL", "U_DESKR", "U_MSN"):
-        return NAV_WIN
-    if k in ("U_UNDO", "U_REDO", "U_CUT", "U_COPY", "U_PASTE", "U_ZIN", "U_ZOUT", "U_SHOT"):
-        return NAV_EDIT
-    if k.startswith("LCTL("):       # pestaña anterior / siguiente
-        return NAV_WIN
-    return NAV_MOVE
+def accented(idx, k, highlights):
+    return k in highlights or f"{k}@{hand(idx)}" in highlights
 
+PALETTES = {
+    "L_NAV":  (NAV_BG, NAV_ACC, NAV_HL),
+    "L_SYM":  (SYM_BG, SYM_ACC, SYM_HL),
+    "L_META": (META_BG, META_ACC, META_HL),
+}
 
-def color_sym(idx, k):
-    if k.startswith("KC_AUDIO") or k.startswith("KC_MEDIA"):
-        return SYM_MEDIA
-    col = idx % 12 if idx < 48 else 0
-    return SYM_LEFT if col < 6 else SYM_RIGHT
-
-
-def color_meta(k):
-    if k.startswith("REX_"):
-        return META_REX
-    if k.startswith("KC_AUDIO") or k.startswith("KC_MEDIA"):
-        return SYM_MEDIA
-    if k.startswith("U_OS"):
-        return META_OS
-    if k.startswith("RGB_") or k.startswith("RM_") or k == "TOGGLE_LAYER_COLOR":
-        return META_RGB
-    if k in ("QK_BOOT", "EE_CLR"):
-        return META_SYS
-    return (0, 0, 140)
-
+# Cada acento tiene que existir en su capa: un nombre mal escrito dejaría la
+# tecla con el color de fondo sin avisar.
+for name, keys in layers:
+    if name not in PALETTES:
+        continue
+    for hl in PALETTES[name][2]:
+        if not any(accented(i, k, (hl,)) for i, k in enumerate(keys)):
+            sys.exit(f"{name}: el acento {hl} no está en la capa")
 
 out = []
 out.append("// GENERADO por gen_ledmap.py. No editar a mano.")
@@ -143,12 +129,9 @@ for name, keys in layers:
             c = OFF
         elif name == "L_BASE":
             c = color_base(k)
-        elif name == "L_NAV":
-            c = color_nav(k)
-        elif name == "L_SYM":
-            c = color_sym(idx, k)
         else:
-            c = color_meta(k)
+            bg, acc, hl = PALETTES[name]
+            c = acc if accented(idx, k, hl) else bg
         rows.append(c)
     # rows va en orden de keymap; el firmware indexa por LED. Ver led_order.py.
     body = ", ".join("{%d,%d,%d}" % c for c in to_led_order(rows))
