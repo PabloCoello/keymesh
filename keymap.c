@@ -533,15 +533,17 @@ void keyboard_post_init_user(void) {
 
 // El color de la capa BASE indica el host detectado, para que sepas de un
 // vistazo qué semántica de modificadores está activa tras conmutar el KVM.
-//   macOS   -> cian      Windows -> azul
-//   Linux   -> naranja   sin determinar -> rojo tenue
+//   macOS   -> violeta   Windows -> azul violáceo
+//   Linux   -> lima      sin determinar -> verde
+// Son los colores que se veían antes de corregir los canales (ver
+// set_layer_color): se conservan para que la capa base no cambie.
 static uint8_t base_hue(void) {
     switch (host_os()) {
         case OS_MACOS:
-        case OS_IOS:     return 128;
-        case OS_WINDOWS: return 160;
-        case OS_LINUX:   return 20;
-        default:         return 0;
+        case OS_IOS:     return 213;
+        case OS_WINDOWS: return 181;
+        case OS_LINUX:   return 65;
+        default:         return 85;
     }
 }
 
@@ -570,8 +572,11 @@ void set_layer_color(int layer) {
         if (!hsv.h && !hsv.s && !hsv.v) {
             rgb_matrix_set_color(i, 0, 0, 0);
         } else {
+            // Los LEDs de este Voyager reciben el rojo y el verde cambiados:
+            // un rojo se ve verde. Se cruzan aquí para que el HSV de ledmap.h
+            // sea el color que se ve.
             RGB rgb = hsv_to_rgb_with_value(hsv);
-            rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
+            rgb_matrix_set_color(i, rgb.g, rgb.r, rgb.b);
         }
     }
 }

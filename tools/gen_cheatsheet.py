@@ -21,7 +21,7 @@ from labels import LAYER_TITLES, LABELS, CHORDS, REX, SUBS, SHIFTED
 from led_order import to_key_order
 
 # Tonos base por sistema, replicando base_hue() de keymap.c
-BASE_HUE = {"mac": 128, "win": 160, "lin": 20}
+BASE_HUE = {"mac": 213, "win": 181, "lin": 65}
 
 
 # Etiqueta corta de cada tecla

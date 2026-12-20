@@ -128,8 +128,22 @@ que no puede hacer un simple `LGUI(KC_TAB)`.
 
 **El color de la capa base indica el host.** Al conmutar el ATEN el teclado se
 reinicia y vuelve a detectar. El color te dice qué semántica está activa:
-cian para macOS, azul para Windows, naranja para Linux, rojo tenue si no ha
-podido determinarlo. Las dos teclas modificadoras salen con un tono desplazado.
+violeta para macOS, azul violáceo para Windows, lima para Linux y verde si no ha
+podido determinarlo. Las dos teclas modificadoras salen en otro tono (teal en
+macOS).
+
+**Las demás capas tienen un color de fondo y uno de acento.** El acento marca
+las pocas teclas que hay que encontrar sin mirar:
+
+| Capa | Fondo | Acento | Teclas con acento |
+|---|---|---|---|
+| Nav | naranja | azul | WM, Ctrl, cambio de app y captura |
+| Sym | gris | verde | `¿`, `/` y el `?` de la mano derecha |
+| Meta | frambuesa | dorado | flashear, cerrar panel e ir a |
+
+Los LEDs de este Voyager reciben el rojo y el verde cambiados. `set_layer_color()`
+los cruza al enviarlos, de modo que el HSV de `ledmap.h` y la chuleta es el
+color que se ve.
 
 ---
 
